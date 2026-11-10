@@ -1,16 +1,22 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CandidateAdminController;
 use App\Http\Controllers\CandidateTopicAdminController;
 use App\Http\Controllers\CandidatePortalController;
 use App\Http\Controllers\CandidateRegistrationController;
 use App\Http\Controllers\ContentController;
+use App\Http\Controllers\FeaturedActivityController;
+use App\Http\Controllers\KtaCustomizerController;
 use App\Http\Controllers\ManagementController;
 use App\Http\Controllers\MemberAdminController;
 use App\Http\Controllers\MemberPortalController;
 use App\Http\Controllers\PublicSiteController;
 use App\Http\Controllers\SiteSettingsController;
+use App\Http\Controllers\WebLogController;
+use App\Http\Controllers\TwibbonController;
+use App\Http\Controllers\TwibbonCampaignAdminController;
 use Illuminate\Support\Facades\Route;
 
 // --- HALAMAN PUBLIK & CEK NIA ---
@@ -22,6 +28,9 @@ Route::get('/pendaftaran-calon-anggota/status', [CandidateRegistrationController
 Route::get('/app-logo', [SiteSettingsController::class, 'logo'])->name('app.logo');
 Route::get('/kegiatan', [PublicSiteController::class, 'articles'])->name('public.articles');
 Route::get('/kegiatan/{slug}', [PublicSiteController::class, 'showArticle'])->name('public.article.show');
+Route::get('/twibbon', [TwibbonController::class, 'index'])->name('twibbon.index');
+Route::get('/twibbon/{twibbon:slug}', [TwibbonController::class, 'show'])->name('twibbon.show');
+Route::post('/twibbon/{twibbon:slug}/support', [TwibbonController::class, 'support'])->middleware('throttle:20,1')->name('twibbon.support');
 
 // --- AUTENTIKASI ---
 Route::middleware('guest')->group(function (): void {
@@ -33,7 +42,7 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
 
-    // Portal Calon Anggota
+    // Portal Khusus Calon Anggota
     Route::prefix('candidate')->name('candidate.')->middleware('role:calon')->group(function (): void {
         Route::get('/dashboard', [CandidatePortalController::class, 'dashboard'])->name('dashboard');
         Route::get('/profile', [CandidatePortalController::class, 'profile'])->name('profile');
@@ -43,22 +52,26 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/agenda', [CandidatePortalController::class, 'agenda'])->name('agenda');
     });
 
+    // Rute bersama untuk ganti password (semua role yang login)
+    Route::get('/change-password', [MemberPortalController::class, 'changePasswordForm'])->name('member.password.change');
+    Route::post('/change-password', [MemberPortalController::class, 'updatePassword'])->name('member.password.update');
+    Route::get('/member/change-password', [MemberPortalController::class, 'changePasswordForm']);
+    Route::post('/member/change-password', [MemberPortalController::class, 'updatePassword']);
+
     // Portal Mandiri Anggota
-    Route::prefix('member')->name('member.')->middleware('role:anggota')->group(function (): void {
+    Route::prefix('member')->name('member.')->middleware('role:anggota,pembina,pelatih')->group(function (): void {
         Route::get('/dashboard', [MemberPortalController::class, 'dashboard'])->name('dashboard');
         Route::get('/kta', [MemberPortalController::class, 'previewKta'])->name('kta.preview');
         Route::get('/kta-download', [MemberPortalController::class, 'downloadKta'])->name('kta.download');
         Route::get('/profile', [MemberPortalController::class, 'editProfile'])->name('profile');
         Route::put('/profile', [MemberPortalController::class, 'updateProfile'])->name('profile.update');
-        Route::get('/change-password', [MemberPortalController::class, 'changePasswordForm'])->name('password.change');
-        Route::post('/change-password', [MemberPortalController::class, 'updatePassword'])->name('password.update');
         Route::get('/contents', [ContentController::class, 'memberIndex'])->name('contents.index');
         Route::get('/contents/create', [ContentController::class, 'memberCreate'])->name('contents.create');
         Route::post('/contents', [ContentController::class, 'memberStore'])->name('contents.store');
     });
 
     // Panel Pengurus & Superadmin
-    Route::prefix('manage')->name('manage.')->middleware('role:superadmin,admin,documentation')->group(function (): void {
+    Route::prefix('manage')->name('manage.')->middleware('role:superadmin,admin,pembina,pelatih,documentation')->group(function (): void {
         Route::get('/', [ManagementController::class, 'index'])->name('dashboard');
 
         // Calon Anggota: daftar -> pematerian -> Diklat Ruang -> Diklat SAR -> NIA
@@ -91,12 +104,34 @@ Route::middleware('auth')->group(function (): void {
         Route::put('/contents/{content}', [ContentController::class, 'update'])->name('contents.update');
         Route::delete('/contents/{content}', [ContentController::class, 'destroy'])->name('contents.destroy');
 
+        // Kegiatan unggulan halaman utama
+        Route::resource('featured-activities', FeaturedActivityController::class)->except(['show'])->parameters(['featured-activities' => 'featuredActivity']);
+
+        Route::prefix('twibbon')->middleware('role:superadmin')->name('twibbon.')->group(function (): void {
+            Route::get('/', [TwibbonCampaignAdminController::class, 'index'])->name('index');
+            Route::get('/create', [TwibbonCampaignAdminController::class, 'create'])->name('create');
+            Route::post('/', [TwibbonCampaignAdminController::class, 'store'])->name('store');
+            Route::get('/{twibbon}/edit', [TwibbonCampaignAdminController::class, 'edit'])->name('edit');
+            Route::put('/{twibbon}', [TwibbonCampaignAdminController::class, 'update'])->name('update');
+            Route::delete('/{twibbon}', [TwibbonCampaignAdminController::class, 'destroy'])->name('destroy');
+            Route::patch('/{twibbon}/toggle', [TwibbonCampaignAdminController::class, 'toggle'])->name('toggle');
+        });
+
         // Pengaturan Sistem & Superadmin
+        Route::get('/web-logs', [WebLogController::class, 'index'])->middleware('role:superadmin')->name('web-logs.index');
         Route::get('/users', [ManagementController::class, 'users'])->name('users');
         Route::get('/documentation-admin', [ManagementController::class, 'documentationAdmin'])->name('documentation-admin');
         Route::post('/documentation-admin', [ManagementController::class, 'updateDocumentationAdmin'])->name('documentation-admin.update');
         Route::patch('/contents/{content}/approve', [ContentController::class, 'approve'])->name('contents.approve');
         Route::get('/settings', [SiteSettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SiteSettingsController::class, 'update'])->name('settings.update');
+        Route::post('/settings/test-email', [SiteSettingsController::class, 'testEmail'])->middleware('role:superadmin')->name('settings.test-email');
+        Route::post('/settings/test-whatsapp', [SiteSettingsController::class, 'testWhatsapp'])->middleware('role:superadmin')->name('settings.test-whatsapp');
+        Route::get('/kta-customizer', [KtaCustomizerController::class, 'index'])->name('kta-customizer.index');
+        Route::put('/kta-customizer', [KtaCustomizerController::class, 'update'])->name('kta-customizer.update');
+        Route::post('/kta-customizer/reset', [KtaCustomizerController::class, 'reset'])->name('kta-customizer.reset');
+        Route::get('/backups', [BackupController::class, 'index'])->middleware('role:superadmin')->name('backups.index');
+        Route::post('/backups/export', [BackupController::class, 'export'])->middleware('role:superadmin')->name('backups.export');
+        Route::get('/backups/{filename}', [BackupController::class, 'download'])->where('filename', '[A-Za-z0-9._-]+')->middleware('role:superadmin')->name('backups.download');
     });
 });

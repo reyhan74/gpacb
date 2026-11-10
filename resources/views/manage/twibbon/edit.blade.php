@@ -1,0 +1,1 @@
+<x-layouts.manage title="Edit campaign Twibbon"><div class="container-fluid py-4"><h1>Edit campaign Twibbon</h1><form method="POST" action="{{ url('/manage/twibbon/'.$campaign->id) }}">@csrf @method('PUT') @include('manage.twibbon.form',['campaign'=>$campaign])<button class="btn btn-success">Simpan</button></form></div></x-layouts.manage>

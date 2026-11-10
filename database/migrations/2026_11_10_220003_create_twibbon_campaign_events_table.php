@@ -1,0 +1,3 @@
+<?php
+use Illuminate\Database\Migrations\Migration;use Illuminate\Database\Schema\Blueprint;use Illuminate\Support\Facades\Schema;
+return new class extends Migration {public function up():void{Schema::create('twibbon_campaign_events',function(Blueprint $t){$t->id();$t->foreignId('twibbon_campaign_id')->constrained()->cascadeOnDelete();$t->foreignId('twibbon_submission_id')->nullable()->constrained('twibbon_submissions')->nullOnDelete();$t->string('event_type')->index();$t->string('country_code',8)->nullable();$t->string('region_code',32)->nullable();$t->string('visitor_hash',128)->nullable();$t->timestamp('created_at')->useCurrent();});}public function down():void{Schema::dropIfExists('twibbon_campaign_events');}};

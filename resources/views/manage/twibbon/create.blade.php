@@ -1,0 +1,1 @@
+<x-layouts.manage title="Buat campaign Twibbon"><div class="container-fluid py-4"><h1>Buat campaign Twibbon</h1><form method="POST" action="{{ url('/manage/twibbon') }}">@csrf @include('manage.twibbon.form')<button class="btn btn-success">Simpan</button></form></div></x-layouts.manage>

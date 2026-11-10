@@ -1,0 +1,4 @@
+<?php
+namespace App\Models;
+use Illuminate\Database\Eloquent\Model;use Illuminate\Database\Eloquent\Relations\HasMany;
+class TwibbonCampaign extends Model {protected $fillable=['title','slug','description','creator_name','creator_avatar_path','visibility','access_code_hash','supporter_count','visit_count','upload_count','download_count','show_platform_watermark','is_active'];protected function casts():array{return ['is_active'=>'boolean','show_platform_watermark'=>'boolean'];}public function frames():HasMany{return $this->hasMany(TwibbonFrame::class); }public function submissions():HasMany{return $this->hasMany(TwibbonSubmission::class);}public function events():HasMany{return $this->hasMany(TwibbonCampaignEvent::class);}public function supports():HasMany{return $this->hasMany(TwibbonSupport::class);}}

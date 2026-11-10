@@ -1,0 +1,3 @@
+<?php
+use Illuminate\Database\Migrations\Migration;use Illuminate\Database\Schema\Blueprint;use Illuminate\Support\Facades\Schema;
+return new class extends Migration {public function up():void{Schema::create('twibbon_submissions',function(Blueprint $t){$t->id();$t->foreignId('twibbon_campaign_id')->constrained()->cascadeOnDelete();$t->foreignId('twibbon_frame_id')->constrained()->cascadeOnDelete();$t->string('display_name')->nullable();$t->string('result_path');$t->string('status')->default('pending')->index();$t->string('support_token_hash')->nullable();$t->unsignedInteger('download_count')->default(0);$t->timestamps();});}public function down():void{Schema::dropIfExists('twibbon_submissions');}};

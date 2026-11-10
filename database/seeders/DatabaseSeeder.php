@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        $this->call(TwibbonCampaignSeeder::class);
+
         foreach ([
             'superadmin' => 'Superadmin GPA',
             'admin' => 'Administrator GPA',
