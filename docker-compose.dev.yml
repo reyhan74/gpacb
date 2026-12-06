@@ -1,0 +1,41 @@
+services:
+  gpa-db:
+    container_name: gpa-db-dev
+    env_file:
+      - .env.dev
+    environment:
+      MYSQL_DATABASE: gpa_db_dev
+      MYSQL_USER: gpa_user_dev
+      MYSQL_PASSWORD: ${GPA_DB_DEV_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${GPA_DB_DEV_ROOT_PASSWORD}
+    volumes:
+      - gpa_mysql_data_dev:/var/lib/mysql
+    networks:
+      - gpa-dev
+
+  app:
+    container_name: gpa-app-dev
+    env_file:
+      - .env.dev
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8086
+      DB_HOST: gpa-db
+      DB_PORT: 3306
+      DB_DATABASE: gpa_db_dev
+      DB_USERNAME: gpa_user_dev
+      DB_PASSWORD: ${GPA_DB_DEV_PASSWORD}
+    ports:
+      - "8086:8085"
+    volumes:
+      - ./storage-dev:/var/www/html/storage
+    networks:
+      - gpa-dev
+
+volumes:
+  gpa_mysql_data_dev:
+
+networks:
+  gpa-dev:
+    name: gpa-dev

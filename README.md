@@ -57,6 +57,68 @@ Browser
 
 Database MySQL tidak diekspos ke internet. Container `gpa-app` mengakses database melalui hostname Docker `gpa-db`.
 
+## Environment Production dan Development
+
+Production dan Development dipisahkan pada container, port, database, network, dan volume. Jangan menjalankan Development menggunakan file `.env` atau volume Production.
+
+| Environment | Compose file | App container | DB container | URL lokal | Database | Volume database |
+|---|---|---|---|---|---|---|
+| Production | `docker-compose.yml` | `gpa-app` | `gpa-db` | `http://localhost:8085` | `gpa_db` | `generasi-pencinta-alam_gpa_mysql_data` |
+| Development | `docker-compose.yml` + `docker-compose.dev.yml` | `gpa-app-dev` | `gpa-db-dev` | `http://localhost:8086` | `gpa_db_dev` | `gpa_mysql_data_dev` |
+
+### Menjalankan Production
+
+```bash
+cp .env.example .env
+# Isi APP_KEY, GPA_DB_PASSWORD, dan GPA_DB_ROOT_PASSWORD
+
+docker compose -p gpa-prod up -d --build
+docker compose -p gpa-prod exec app php artisan migrate --force
+docker compose -p gpa-prod exec app php artisan optimize
+```
+
+Status dan log:
+
+```bash
+docker compose -p gpa-prod ps
+docker compose -p gpa-prod logs --tail=100 app
+curl -I http://localhost:8085
+```
+
+### Menjalankan Development
+
+Buat environment khusus Development. Jangan menyalin `.env` Production:
+
+```bash
+cp .env.dev.example .env.dev
+# Ganti change-dev-password dan change-dev-root-password
+```
+
+Jalankan memakai dua compose file dan `--env-file .env.dev`. File Development melakukan override konfigurasi tanpa mengubah Production:
+
+```bash
+docker compose --env-file .env.dev -p gpa-dev -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+docker compose --env-file .env.dev -p gpa-dev -f docker-compose.yml -f docker-compose.dev.yml exec app php artisan key:generate
+docker compose --env-file .env.dev -p gpa-dev -f docker-compose.yml -f docker-compose.dev.yml exec app php artisan migrate --force
+docker compose --env-file .env.dev -p gpa-dev -f docker-compose.yml -f docker-compose.dev.yml exec app php artisan optimize:clear
+```
+
+Status dan log:
+
+```bash
+docker compose --env-file .env.dev -p gpa-dev -f docker-compose.yml -f docker-compose.dev.yml ps
+docker compose --env-file .env.dev -p gpa-dev -f docker-compose.yml -f docker-compose.dev.yml logs --tail=100 app
+curl -I http://localhost:8086
+```
+
+Perintah berikut **jangan digunakan pada Production**:
+
+```bash
+docker compose -p gpa-dev -f docker-compose.yml -f docker-compose.dev.yml down -v
+```
+
+Perintah tersebut hanya untuk menghapus database Development secara sengaja.
+
 ## Prasyarat
 
 - Linux, macOS, atau Windows dengan Docker Desktop.
