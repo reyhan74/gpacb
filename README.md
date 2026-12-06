@@ -1,59 +1,287 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# GPA SMK Canda Bhirawa Pare
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Portal digital **Generasi Pencinta Alam (GPA) SMK Canda Bhirawa Pare**.
 
-## About Laravel
+Fitur utama:
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Portal publik GPA.
+- Manajemen calon anggota.
+- Tahapan Pematerian, Diklat Ruang, dan Diklat SAR.
+- Form NIA langsung tanpa login.
+- Seleksi dan penerbitan NIA oleh pengurus.
+- Format NIA: `GPA.XXVI.073`.
+- Data anggota dan KTA digital.
+- Artikel, kegiatan, Twibbon, dan galeri.
+- Notifikasi WhatsApp/email berdasarkan konfigurasi.
+- Backup database dan storage.
+- Tema light/dark responsive.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Repository
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```text
+https://github.com/reyhan74/gpacb
+Branch: main
+Visibility: public
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Stack
 
-## Contributing
+- Laravel `13.x`.
+- PHP `8.5+`.
+- MySQL `8.4`.
+- Docker Compose.
+- Bootstrap.
+- Blade.
+- Laravel Queue/Cache/Session sesuai konfigurasi environment.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Arsitektur Docker
 
-## Code of Conduct
+Project memakai dua container terpisah:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Container | Fungsi | Data |
+|---|---|---|
+| `gpa-app` | Laravel web application | Source aplikasi dan storage upload |
+| `gpa-db` | MySQL `8.4` khusus GPA | Database `gpa_db` |
 
-## Security Vulnerabilities
+Database GPA **tidak memakai database Biling**.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```text
+Browser
+  ↓
+ gpa-app :8085
+  ↓
+ gpa-db :3306 internal
+  ↓
+ Volume Docker: generasi-pencinta-alam_gpa_mysql_data
+```
 
-## License
+Database MySQL tidak diekspos ke internet. Container `gpa-app` mengakses database melalui hostname Docker `gpa-db`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# gpacb
+## Prasyarat
+
+- Linux, macOS, atau Windows dengan Docker Desktop.
+- Docker Engine.
+- Docker Compose v2.
+- Git.
+- Port `8085` tersedia.
+
+Cek instalasi:
+
+```bash
+docker --version
+docker compose version
+git --version
+```
+
+## Instalasi komputer baru
+
+Clone repository satu kali:
+
+```bash
+git clone https://github.com/reyhan74/gpacb.git
+cd gpacb
+```
+
+Buat file environment:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env`. Minimal konfigurasi Docker:
+
+```env
+APP_NAME="GPA SMK Canda Bhirawa Pare"
+APP_ENV=local
+APP_DEBUG=false
+APP_URL=http://localhost:8085
+APP_KEY=
+
+DB_CONNECTION=mysql
+DB_HOST=gpa-db
+DB_PORT=3306
+DB_DATABASE=gpa_db
+DB_USERNAME=gpa_user
+DB_PASSWORD=isi-password-database
+
+GPA_DB_PASSWORD=isi-password-database
+GPA_DB_ROOT_PASSWORD=isi-password-root-database
+```
+
+`DB_PASSWORD` harus sama dengan `GPA_DB_PASSWORD`.
+
+Generate application key:
+
+```bash
+docker compose run --rm app php artisan key:generate
+```
+
+Build dan jalankan:
+
+```bash
+docker compose up -d --build
+```
+
+Jalankan migration:
+
+```bash
+docker compose exec app php artisan migrate --force
+```
+
+Buat symbolic link storage:
+
+```bash
+docker compose exec app php artisan storage:link
+```
+
+Buka:
+
+```text
+http://localhost:8085
+```
+
+Form NIA publik:
+
+```text
+http://localhost:8085/form-nia
+```
+
+## Update dari GitHub
+
+Setelah repository pernah di-clone, update tidak perlu clone ulang:
+
+```bash
+cd gpacb
+git pull origin main
+docker compose up -d --build
+docker compose exec app php artisan migrate --force
+docker compose exec app php artisan optimize:clear
+docker compose exec app php artisan optimize
+```
+
+Cek status:
+
+```bash
+docker compose ps
+docker compose logs --tail=100 app
+```
+
+## Backup
+
+Backup melalui menu Superadmin:
+
+```text
+Manajemen → Backup Data
+```
+
+Backup manual via terminal:
+
+```bash
+docker compose exec app php artisan tinker --execute='$r=new ReflectionClass(App\\Http\\Controllers\\BackupController::class); $m=$r->getMethod("createBackup"); echo $m->invoke(app(App\\Http\\Controllers\\BackupController::class)).PHP_EOL;'
+```
+
+Backup berisi:
+
+- Export database.
+- File pada `storage/app/public`.
+- Metadata backup.
+- README keamanan.
+
+Backup tersimpan di:
+
+```text
+storage/app/backups
+```
+
+Backup berisi data pribadi. Jangan upload backup, `.env`, token, password, atau API key ke repository publik.
+
+## Restore database
+
+Restore hanya setelah membuat backup terbaru dan memverifikasi checksum. Jangan menjalankan restore ke database production tanpa pemeriksaan isi backup.
+
+Aturan keamanan:
+
+- Jangan gunakan `migrate:fresh`.
+- Jangan gunakan `truncate`.
+- Jangan menjalankan `docker compose down -v` pada server production.
+- Jangan menghapus volume `generasi-pencinta-alam_gpa_mysql_data`.
+- Simpan backup di lokasi terpisah.
+
+## Perintah Docker penting
+
+```bash
+# Status container
+docker compose ps
+
+# Log aplikasi
+docker compose logs -f app
+
+# Shell aplikasi
+docker compose exec app sh
+
+# Artisan
+docker compose exec app php artisan about
+docker compose exec app php artisan route:list
+docker compose exec app php artisan migrate:status
+
+# Restart aplikasi
+docker compose restart app
+
+# Rebuild aplikasi setelah perubahan source
+docker compose up -d --build app
+```
+
+## Konfigurasi WhatsApp
+
+Notifikasi WhatsApp memerlukan konfigurasi pada Pengaturan Website dan provider yang aktif. Jangan menyimpan token pada source code atau README.
+
+Test dari menu Superadmin:
+
+```text
+Manajemen → Pengaturan Website → Test WhatsApp
+```
+
+## Deployment production
+
+Untuk deployment dengan domain:
+
+1. Arahkan reverse proxy atau Cloudflare Tunnel ke port `8085`.
+2. Pastikan `APP_URL` memakai URL HTTPS.
+3. Set `APP_DEBUG=false`.
+4. Simpan `.env` hanya di server.
+5. Jalankan migration additive:
+
+```bash
+docker compose exec app php artisan migrate --force
+docker compose exec app php artisan optimize
+```
+
+6. Verifikasi homepage, login, form NIA, database, dan backup.
+
+## Testing
+
+Jalankan test di container:
+
+```bash
+docker compose exec app php artisan test
+```
+
+Test harus menggunakan database testing terisolasi. Jangan arahkan konfigurasi testing ke `gpa_db` production.
+
+## Struktur project
+
+```text
+app/                  Controller, Model, Service
+config/               Konfigurasi Laravel
+database/             Migration dan seeder
+resources/views/      Blade view
+routes/               Route web
+storage/app/backups/  Backup aplikasi
+public/               Asset publik
+Dockerfile            Image aplikasi
+docker-compose.yml    Service GPA app dan GPA database
+```
+
+## Lisensi dan keamanan
+
+Project ini dikelola untuk kebutuhan GPA SMK Canda Bhirawa Pare. Jangan membagikan data anggota, database, file upload, kredensial, token, atau backup ke publik.
