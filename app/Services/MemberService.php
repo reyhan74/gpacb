@@ -60,11 +60,12 @@ class MemberService
             $email = strtolower(Str::slug($nia, '') . '@gpa.sch.id');
             $user = User::firstOrNew(['nia' => $nia]);
             $user->name = $nama;
+            $user->is_active = true;
             $user->email = $user->email ?: $email;
             if (! $user->exists) {
                 $user->password = Hash::make($defaultPassword);
                 $user->must_change_password = true;
-                $user->role = in_array($tipe, ['pembina', 'pelatih'], true) ? 'admin' : 'anggota';
+                $user->role = in_array($tipe, ['pembina', 'pelatih'], true) ? $tipe : 'anggota';
             }
             $user->save();
 

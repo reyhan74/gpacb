@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\CandidateRegistration;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -25,6 +26,20 @@ class AuthController extends Controller
         ]);
 
         $loginInput = trim($data['email']);
+        // Batasi berdasarkan IP agar pergantian email/NIA tidak menghindari limit.
+        $throttleKey = 'gpa-login-'.sha1($request->ip());
+        $lockKey = $throttleKey.'-lock';
+
+        if (RateLimiter::tooManyAttempts($lockKey, 1)) {
+            $seconds = RateLimiter::availableIn($lockKey);
+
+            return back()->withErrors([
+                'email' => 'Terlalu banyak percobaan login. Coba lagi dalam '.gmdate('i\\m s\\d', $seconds).'.',
+            ])->with('login_lock_seconds', $seconds)
+                ->with('login_remaining_attempts', 0)
+                ->onlyInput('email');
+        }
+
         $candidate = CandidateRegistration::where('registration_code', strtoupper($loginInput))
             ->where('no_hp', $data['password'])
             ->first();
@@ -36,10 +51,32 @@ class AuthController extends Controller
             ->orWhere('name', $loginInput)
             ->first();
 
-        if ($user === null || ! Hash::check($data['password'], $user->password)) {
-            return back()->withErrors(['email' => 'Nomor NIA, email, atau kata sandi tidak sesuai.'])->onlyInput('email');
+        if ($user === null || ! $user->is_active || ! Hash::check($data['password'], $user->password)) {
+            $failedAttempts = RateLimiter::hit($throttleKey, 3600);
+            $lockSeconds = match (true) {
+                $failedAttempts >= 20 => 3600,
+                $failedAttempts >= 15 => 900,
+                $failedAttempts >= 10 => 300,
+                $failedAttempts >= 5 => 60,
+                default => 0,
+            };
+
+            if ($lockSeconds > 0) {
+                RateLimiter::hit($lockKey, $lockSeconds);
+
+                return back()->withErrors(['email' => 'Terlalu banyak percobaan login. Coba lagi dalam '.gmdate('i\\m s\\d', $lockSeconds).'.'])
+                    ->with('login_lock_seconds', $lockSeconds)
+                    ->with('login_remaining_attempts', 0)
+                    ->onlyInput('email');
+            }
+
+            return back()->withErrors(['email' => 'Nomor NIA, email, atau kata sandi tidak sesuai.'])
+                ->with('login_remaining_attempts', 5 - ($failedAttempts % 5))
+                ->onlyInput('email');
         }
 
+        RateLimiter::clear($throttleKey);
+        RateLimiter::clear($lockKey);
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
@@ -48,14 +85,15 @@ class AuthController extends Controller
         }
 
         if ($user->isCalon()) {
-            return redirect()->route('member.password.change');
+            return redirect()->route('candidate.dashboard');
         }
 
         if ($user->isAnggota()) {
-            return redirect()->intended(route('member.dashboard'));
+            return redirect()->route('member.dashboard');
         }
 
-        return redirect()->intended(route('manage.dashboard'));
+        // Pengurus, superadmin, admin, dan Sie Dokumentasi masuk ke panel pengelolaan.
+        return redirect()->route('manage.dashboard');
     }
 
     public function destroy(Request $request): RedirectResponse

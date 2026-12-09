@@ -136,6 +136,31 @@
             border-color: #334155 !important;
         }
 
+        /* Luxury Hero Consistency Across Light & Dark Themes */
+        .luxury-hero,
+        [data-bs-theme="dark"] .luxury-hero,
+        [data-bs-theme="dark"] .card.luxury-hero {
+            background: linear-gradient(135deg, #022c22 0%, #064e3b 50%, #047857 100%) !important;
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, 0.12) !important;
+        }
+        .luxury-hero .text-white,
+        [data-bs-theme="dark"] .luxury-hero .text-white {
+            color: #ffffff !important;
+        }
+        .luxury-hero .text-white-50,
+        [data-bs-theme="dark"] .luxury-hero .text-white-50 {
+            color: rgba(255, 255, 255, 0.72) !important;
+        }
+        .luxury-hero .btn-luxury-action,
+        .luxury-hero .btn-luxury-add,
+        [data-bs-theme="dark"] .luxury-hero .btn-luxury-action,
+        [data-bs-theme="dark"] .luxury-hero .btn-luxury-add {
+            background: #ffffff !important;
+            color: #065f46 !important;
+            border: none !important;
+        }
+
         body {
             font-family: var(--font-primary);
             background: var(--sidebar-bg);
@@ -179,8 +204,8 @@
         .main-wrapper {
             background: var(--content-bg);
             min-height: 100vh;
-            border-radius: 36px 0 0 0;
-            padding: 28px 36px;
+            border-radius: 28px 0 0 0;
+            padding: 24px 32px;
             position: relative;
             z-index: 2;
             box-shadow: -15px 0 35px rgba(0, 0, 0, 0.12);
@@ -513,18 +538,41 @@
             transform: translateY(0);
         }
 
-        /* User Profile Pill */
         .nav-user-pill {
             background: var(--wrapper-bg, #ffffff);
             border: 1px solid var(--border-color, #e2e8f0);
-            padding: 6px 14px 6px 6px;
-            border-radius: 14px;
-            display: flex;
+            border-radius: 999px;
+            padding: 5px 14px 5px 6px;
+            display: inline-flex;
             align-items: center;
             gap: 10px;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            user-select: none;
+            text-decoration: none;
+            color: var(--text-main);
+            transition: all 0.25s;
+        }
+        .nav-user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.78rem;
+            position: relative;
+        }
+        .nav-user-avatar::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #22c55e;
+            border: 2px solid var(--wrapper-bg);
         }
 
         .nav-user-pill:hover {

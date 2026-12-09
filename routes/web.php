@@ -25,10 +25,17 @@ Route::get('/cek-nia', [PublicSiteController::class, 'checkNia'])->name('public.
 Route::get('/pendaftaran-calon-anggota', [CandidateRegistrationController::class, 'create'])->name('public.candidates.create');
 Route::post('/pendaftaran-calon-anggota', [CandidateRegistrationController::class, 'store'])->name('public.candidates.store');
 Route::get('/pendaftaran-calon-anggota/status', [CandidateRegistrationController::class, 'status'])->name('public.candidates.status');
+Route::get('/form-nia', [CandidateRegistrationController::class, 'niaForm'])->name('public.candidates.nia-form');
+Route::post('/form-nia', [CandidateRegistrationController::class, 'storeDirectNia'])->name('public.candidates.nia-store');
+Route::patch('/form-nia', [CandidateRegistrationController::class, 'updateNia'])->name('public.candidates.nia-update');
 Route::get('/app-logo', [SiteSettingsController::class, 'logo'])->name('app.logo');
 Route::get('/kegiatan', [PublicSiteController::class, 'articles'])->name('public.articles');
 Route::get('/kegiatan/{slug}', [PublicSiteController::class, 'showArticle'])->name('public.article.show');
 Route::get('/twibbon', [TwibbonController::class, 'index'])->name('twibbon.index');
+Route::post('/twibbon/{twibbon:slug}/access', [TwibbonController::class, 'access'])->middleware('throttle:10,1')->name('twibbon.access');
+Route::post('/twibbon/{twibbon:slug}/compose', [TwibbonController::class, 'compose'])->middleware('throttle:10,1')->name('twibbon.compose');
+Route::get('/twibbon/{twibbon:slug}/gallery', [TwibbonController::class, 'gallery'])->name('twibbon.gallery');
+Route::get('/twibbon/{twibbon:slug}/download/{submission}', [TwibbonController::class, 'download'])->name('twibbon.download');
 Route::get('/twibbon/{twibbon:slug}', [TwibbonController::class, 'show'])->name('twibbon.show');
 Route::post('/twibbon/{twibbon:slug}/support', [TwibbonController::class, 'support'])->middleware('throttle:20,1')->name('twibbon.support');
 
@@ -45,6 +52,8 @@ Route::middleware('auth')->group(function (): void {
     // Portal Khusus Calon Anggota
     Route::prefix('candidate')->name('candidate.')->middleware('role:calon')->group(function (): void {
         Route::get('/dashboard', [CandidatePortalController::class, 'dashboard'])->name('dashboard');
+        Route::get('/nia-form', [CandidatePortalController::class, 'niaForm'])->name('nia-form');
+        Route::patch('/nia-data', [CandidatePortalController::class, 'updateNiaData'])->name('nia-data');
         Route::get('/profile', [CandidatePortalController::class, 'profile'])->name('profile');
         Route::put('/profile', [CandidatePortalController::class, 'updateProfile'])->name('profile.update');
         Route::get('/weekly-log', [CandidatePortalController::class, 'weeklyLog'])->name('weekly-log');
@@ -71,7 +80,7 @@ Route::middleware('auth')->group(function (): void {
     });
 
     // Panel Pengurus & Superadmin
-    Route::prefix('manage')->name('manage.')->middleware('role:superadmin,admin,pembina,pelatih,documentation')->group(function (): void {
+    Route::prefix('manage')->name('manage.')->middleware('role:superadmin,admin,editor,pembina,pelatih,documentation')->group(function (): void {
         Route::get('/', [ManagementController::class, 'index'])->name('dashboard');
 
         // Calon Anggota: daftar -> pematerian -> Diklat Ruang -> Diklat SAR -> NIA
@@ -80,6 +89,14 @@ Route::middleware('auth')->group(function (): void {
         Route::patch('/candidates/{candidate}/stage', [CandidateAdminController::class, 'stage'])->name('candidates.stage');
         Route::patch('/candidates/{candidate}/reject', [CandidateAdminController::class, 'reject'])->name('candidates.reject');
         Route::patch('/candidates/{candidate}/issue-nia', [CandidateAdminController::class, 'issueNia'])->name('candidates.issue-nia');
+        Route::patch('/candidates/{candidate}/nia-selection', [CandidateAdminController::class, 'niaSelection'])->middleware('role:superadmin,admin,documentation')->name('candidates.nia-selection');
+        Route::post('/candidates/nia-selection', [CandidateAdminController::class, 'bulkNiaSelection'])->middleware('role:superadmin,admin,documentation')->name('candidates.nia-selection.bulk');
+        Route::post('/candidates/nia-issue', [CandidateAdminController::class, 'bulkIssueNia'])->middleware('role:superadmin')->name('candidates.nia-issue.bulk');
+        Route::patch('/candidates/{candidate}/approve-nia', [CandidateAdminController::class, 'approveNia'])->middleware('role:superadmin')->name('candidates.approve-nia');
+        Route::patch('/candidates/{candidate}/cancel-nia', [CandidateAdminController::class, 'cancelNia'])->middleware('role:superadmin')->name('candidates.cancel-nia');
+        Route::delete('/candidates/{candidate}', [CandidateAdminController::class, 'destroy'])->middleware('role:superadmin')->name('candidates.destroy');
+        Route::get('/candidates/{candidate}/nia-form', [CandidateAdminController::class, 'niaForm'])->name('candidates.nia-form');
+        Route::patch('/candidates/{candidate}/nia-data', [CandidateAdminController::class, 'updateNiaData'])->name('candidates.nia-data');
         Route::get('/candidate-topics', [CandidateTopicAdminController::class, 'index'])->name('candidate-topics.index');
         Route::post('/candidate-topics', [CandidateTopicAdminController::class, 'store'])->name('candidate-topics.store');
         Route::delete('/candidate-topics/{topic}', [CandidateTopicAdminController::class, 'destroy'])->name('candidate-topics.destroy');
@@ -88,6 +105,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/members', [MemberAdminController::class, 'index'])->name('members.index');
         Route::get('/members/create', [MemberAdminController::class, 'create'])->name('members.create');
         Route::post('/members', [MemberAdminController::class, 'store'])->name('members.store');
+        Route::get('/members/export-csv', [MemberAdminController::class, 'exportCsv'])->name('members.export-csv');
         Route::get('/members/{member}/edit', [MemberAdminController::class, 'edit'])->name('members.edit');
         Route::put('/members/{member}', [MemberAdminController::class, 'update'])->name('members.update');
         Route::delete('/members/{member}', [MemberAdminController::class, 'destroy'])->name('members.destroy');
@@ -115,16 +133,19 @@ Route::middleware('auth')->group(function (): void {
             Route::put('/{twibbon}', [TwibbonCampaignAdminController::class, 'update'])->name('update');
             Route::delete('/{twibbon}', [TwibbonCampaignAdminController::class, 'destroy'])->name('destroy');
             Route::patch('/{twibbon}/toggle', [TwibbonCampaignAdminController::class, 'toggle'])->name('toggle');
+            Route::get('/{twibbon}/submissions', [TwibbonCampaignAdminController::class, 'submissions'])->name('submissions');
+            Route::patch('/{twibbon}/submissions/{submission}', [TwibbonCampaignAdminController::class, 'moderate'])->name('moderate');
+            Route::get('/{twibbon}/analytics', [TwibbonCampaignAdminController::class, 'analytics'])->name('analytics');
         });
 
         // Pengaturan Sistem & Superadmin
         Route::get('/web-logs', [WebLogController::class, 'index'])->middleware('role:superadmin')->name('web-logs.index');
-        Route::get('/users', [ManagementController::class, 'users'])->name('users');
+        Route::get('/users', [ManagementController::class, 'users'])->middleware('role:superadmin,admin')->name('users');
         Route::get('/documentation-admin', [ManagementController::class, 'documentationAdmin'])->name('documentation-admin');
         Route::post('/documentation-admin', [ManagementController::class, 'updateDocumentationAdmin'])->name('documentation-admin.update');
         Route::patch('/contents/{content}/approve', [ContentController::class, 'approve'])->name('contents.approve');
-        Route::get('/settings', [SiteSettingsController::class, 'edit'])->name('settings.edit');
-        Route::put('/settings', [SiteSettingsController::class, 'update'])->name('settings.update');
+        Route::get('/settings', [SiteSettingsController::class, 'edit'])->middleware('role:superadmin,admin')->name('settings.edit');
+        Route::put('/settings', [SiteSettingsController::class, 'update'])->middleware('role:superadmin,admin')->name('settings.update');
         Route::post('/settings/test-email', [SiteSettingsController::class, 'testEmail'])->middleware('role:superadmin')->name('settings.test-email');
         Route::post('/settings/test-whatsapp', [SiteSettingsController::class, 'testWhatsapp'])->middleware('role:superadmin')->name('settings.test-whatsapp');
         Route::get('/kta-customizer', [KtaCustomizerController::class, 'index'])->name('kta-customizer.index');

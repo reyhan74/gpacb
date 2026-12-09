@@ -87,8 +87,9 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 28px 22px;
-        border-bottom: 1px solid rgba(255, 255, 255, .06);
+        padding: 24px 20px;
+        background: linear-gradient(180deg, rgba(22, 101, 52, 0.25) 0%, transparent 100%);
+        border-bottom: 1px solid rgba(255, 255, 255, .08);
     }
 
     .role-sidebar .brand-logo {
@@ -100,7 +101,26 @@
     .role-sidebar .brand-info { min-width: 0; }
     .role-sidebar .brand-name { display: block; color: #fff; font-weight: 800; font-size: 1.05rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.3px; }
     .role-sidebar .brand-badge { display: block; color: #4ade80; font-size: .65rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-top: 4px; }
-    .role-sidebar .menu-container { height: calc(100vh - 100px); overflow-y: auto; padding: 22px 14px; }
+    .role-sidebar .menu-container {
+        height: calc(100vh - 100px);
+        overflow-y: auto;
+        padding: 22px 14px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+    }
+    .role-sidebar .menu-container::-webkit-scrollbar {
+        width: 5px;
+    }
+    .role-sidebar .menu-container::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .role-sidebar .menu-container::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 10px;
+    }
+    .role-sidebar .menu-container::-webkit-scrollbar-thumb:hover {
+        background: rgba(74, 222, 128, 0.4);
+    }
     .role-sidebar .menu-label { display: block; color: #64748b; font-size: .65rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; margin: 18px 10px 8px; }
     .role-sidebar .menu-label:first-child { margin-top: 0; }
     .role-sidebar .nav-item-custom { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; margin: 3px 0; border-radius: 11px; color: #94a3b8; text-decoration: none; font-size: .82rem; font-weight: 600; transition: .2s ease; cursor: pointer; }

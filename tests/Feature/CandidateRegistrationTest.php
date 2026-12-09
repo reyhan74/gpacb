@@ -10,6 +10,12 @@ class CandidateRegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class);
+    }
+
     public function test_guest_can_open_candidate_registration_form(): void
     {
         $this->get('/pendaftaran-calon-anggota')

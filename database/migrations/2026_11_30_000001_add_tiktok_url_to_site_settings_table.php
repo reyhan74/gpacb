@@ -1,0 +1,26 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        if (! Schema::hasColumn('site_settings', 'tiktok_url')) {
+            Schema::table('site_settings', function (Blueprint $table): void {
+                $table->string('tiktok_url')->nullable()->after('instagram_url');
+            });
+        }
+    }
+
+    public function down(): void
+    {
+        if (Schema::hasColumn('site_settings', 'tiktok_url')) {
+            Schema::table('site_settings', function (Blueprint $table): void {
+                $table->dropColumn('tiktok_url');
+            });
+        }
+    }
+};

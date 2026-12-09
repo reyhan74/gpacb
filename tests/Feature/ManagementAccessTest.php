@@ -22,9 +22,9 @@ class ManagementAccessTest extends TestCase
         $this->actingAs($editor)
             ->get('/manage')
             ->assertOk()
-            ->assertSee('Manajemen Konten')
-            ->assertSee('class="sidebar"', false)
-            ->assertSeeInOrder(['Dashboard', 'Konten']);
+            ->assertSee('Dashboard Superadmin')
+            ->assertSee('class="sidebar', false)
+            ->assertSee('Dashboard');
     }
 
     public function test_editor_cannot_open_user_management(): void

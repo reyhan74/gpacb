@@ -17,6 +17,6 @@ class SuperAdminAccessTest extends TestCase
         $this->actingAs($superadmin)
             ->get('/manage/users')
             ->assertOk()
-            ->assertSee('Pengguna Pengelola');
+            ->assertSee('Manajemen Akun Pengguna Sistem');
     }
 }

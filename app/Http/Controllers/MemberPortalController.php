@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Member;
+use App\Models\SiteSetting;
 use App\Services\KtaService;
 use App\Services\ImageCompressionService;
 use Illuminate\Http\Request;
@@ -17,8 +18,9 @@ class MemberPortalController extends Controller
     {
         $user = Auth::user();
         $member = $user->member ?: Member::where('nia', $user->nia)->first();
+        $siteSettings = SiteSetting::current();
 
-        return view('member.dashboard', compact('user', 'member'));
+        return view('member.dashboard', compact('user', 'member', 'siteSettings'));
     }
 
     public function previewKta()
@@ -31,7 +33,8 @@ class MemberPortalController extends Controller
             $photoUrl = '/storage/' . ltrim($member->foto, '/');
         }
 
-        return view('member.kta-preview', compact('user', 'member', 'photoUrl'));
+        $siteSettings = SiteSetting::current();
+        return view('member.kta-preview', compact('user', 'member', 'photoUrl', 'siteSettings'));
     }
 
     public function downloadKta()

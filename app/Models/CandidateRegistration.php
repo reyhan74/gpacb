@@ -6,16 +6,34 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
     'user_id', 'registration_code', 'nama', 'nama_lapangan', 'nis', 'email', 'no_hp',
     'tempat_lahir', 'tanggal_lahir', 'jenis_kelamin', 'agama', 'alamat',
     'angkatan', 'motivasi', 'kontak_darurat', 'foto', 'status',
     'materi_status', 'diklat_ruang_status', 'diklat_sar_status',
-    'materi_date', 'diklat_ruang_date', 'diklat_sar_date', 'consent_at', 'consent_ip', 'notification_consent_at',
+    'materi_date', 'diklat_ruang_date', 'diklat_sar_date', 'consent_at', 'consent_ip', 'notification_consent_at', 'nia_data_completed_at', 'nia_selected_by', 'nia_selected_at', 'nia_approved_by', 'nia_approved_at', 'approved_member_id', 'approved_by', 'approved_at', 'nia_issued_at',
 ])]
 class CandidateRegistration extends Model
 {
+    use SoftDeletes;
+    public static function niaDataRules(bool $requirePhoto = true): array
+    {
+        return [
+            'nama' => ['required', 'string', 'max:255'],
+            'nama_lapangan' => ['required', 'string', 'max:255'],
+            'nis' => ['required', 'string', 'max:100'],
+            'tempat_lahir' => ['required', 'string', 'max:100'],
+            'tanggal_lahir' => ['required', 'date'],
+            'jenis_kelamin' => ['required', 'in:Laki-Laki,Perempuan'],
+            'agama' => ['required', 'string', 'max:50'],
+            'alamat' => ['required', 'string', 'max:1000'],
+            'no_hp' => ['required', 'string', 'max:30'],
+            'foto' => [$requirePhoto ? 'required' : 'nullable', 'image', 'mimes:jpg,jpeg,png,webp'],
+        ];
+    }
+
     protected function casts(): array
     {
         return [
@@ -29,6 +47,10 @@ class CandidateRegistration extends Model
             'approved_at' => 'datetime',
             'nia_eligible_at' => 'datetime',
             'nia_issued_at' => 'datetime',
+            'nia_data_completed_at' => 'datetime',
+            'nia_selected_at' => 'datetime',
+            'nia_approved_at' => 'datetime',
+            'nia_selected_at' => 'datetime',
         ];
     }
 
@@ -55,5 +77,23 @@ class CandidateRegistration extends Model
     public function approvedMember(): BelongsTo
     {
         return $this->belongsTo(Member::class, 'approved_member_id');
+    }
+
+    public function niaSelector(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'nia_selected_by');
+    }
+
+    public function hasCompleteNiaData(): bool
+    {
+        return filled($this->nama)
+            && filled($this->nama_lapangan)
+            && filled($this->nis)
+            && filled($this->tempat_lahir)
+            && filled($this->tanggal_lahir)
+            && filled($this->jenis_kelamin)
+            && filled($this->agama)
+            && filled($this->alamat)
+            && filled($this->no_hp);
     }
 }

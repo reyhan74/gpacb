@@ -62,6 +62,38 @@ class MemberFeaturesTest extends TestCase
         $response->assertRedirect(route('member.password.change'));
     }
 
+    public function test_superadmin_can_search_member_by_name(): void
+    {
+        $admin = User::create([
+            'name' => 'Superadmin',
+            'email' => 'superadmin-search@gpa.local',
+            'password' => Hash::make('secret'),
+            'role' => 'superadmin',
+        ]);
+
+        Member::create([
+            'nia' => 'GPA.XXIV.099',
+            'nama' => 'Nama Anggota Yang Dicari',
+            'jenis_kelamin' => 'Laki-Laki',
+            'agama' => 'Islam',
+            'angkatan' => 'XXIV',
+        ]);
+
+        Member::create([
+            'nia' => 'GPA.XXIV.100',
+            'nama' => 'Anggota Lain',
+            'jenis_kelamin' => 'Laki-Laki',
+            'agama' => 'Islam',
+            'angkatan' => 'XXIV',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('manage.members.index', ['search' => 'Nama Anggota Yang Dicari']));
+
+        $response->assertOk();
+        $response->assertSee('Nama Anggota Yang Dicari');
+        $response->assertDontSee('Anggota Lain');
+    }
+
     public function test_superadmin_can_view_members_management_index(): void
     {
         $admin = User::create([

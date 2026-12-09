@@ -3,7 +3,9 @@ services:
     image: mysql:8.4
     container_name: gpa-db
     restart: unless-stopped
+    command: ["--default-time-zone=+07:00"]
     environment:
+      TZ: Asia/Jakarta
       MYSQL_DATABASE: gpa_db
       MYSQL_USER: gpa_user
       MYSQL_PASSWORD: ${GPA_DB_PASSWORD}
@@ -22,11 +24,19 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    image: generasi-pencinta-alam-app:latest
     container_name: gpa-app
     restart: unless-stopped
     env_file:
       - .env
     environment:
+      TZ: Asia/Jakarta
+      APP_TIMEZONE: Asia/Jakarta
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: https://gpa.rhn.web.id
+      SCHEDULE_ENABLED: "true"
+      ASSET_URL: https://gpa.rhn.web.id
       DB_HOST: gpa-db
       DB_PORT: 3306
       DB_DATABASE: gpa_db
@@ -47,6 +57,35 @@ services:
       timeout: 10s
       retries: 3
       start_period: 30s
+
+  scheduler:
+    image: generasi-pencinta-alam-app:latest
+    container_name: gpa-scheduler
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Jakarta
+      APP_TIMEZONE: Asia/Jakarta
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: https://gpa.rhn.web.id
+      ASSET_URL: https://gpa.rhn.web.id
+      DB_HOST: gpa-db
+      DB_PORT: 3306
+      DB_DATABASE: gpa_db
+      DB_USERNAME: gpa_user
+      DB_PASSWORD: ${GPA_DB_PASSWORD}
+    depends_on:
+      gpa-db:
+        condition: service_healthy
+      app:
+        condition: service_healthy
+    volumes:
+      - ./storage:/var/www/html/storage
+    networks:
+      - gpa
+    command: ["php", "artisan", "schedule:work"]
 
 volumes:
   gpa_storage:

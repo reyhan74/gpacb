@@ -14,95 +14,249 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
+
     <style>
-        :root { --green: #176b45; --green-dark: #104b30; --paper: #f8fafc; --ink: #0f172a; --muted: #64748b; --border: #e2e8f0; --orange: #ea580c; --font: 'Plus Jakarta Sans', -apple-system, sans-serif; }
-        [data-theme="dark"] { --paper: #090d16; --ink: #f8fafc; --muted: #94a3b8; --border: #334155; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: var(--font); background: var(--paper); color: var(--ink); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+        :root {
+            --font-sans: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            --font-display: 'Space Grotesk', var(--font-sans);
 
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-        @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; transform: none !important; } }
+            --bg-body: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-card: rgba(255, 255, 255, 0.95);
+            --border-glass: rgba(226, 232, 240, 0.9);
+            --border-glow: rgba(34, 197, 94, 0.35);
 
-        .pub-navbar { position: sticky; top: 0; z-index: 1000; padding: 0 2rem; height: 72px; display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); animation: slideDown 0.5s ease; }
-        [data-theme="dark"] .pub-navbar { background: rgba(15,23,42,0.92); }
-        .pub-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--green-dark); font-weight: 800; font-size: 1.1rem; }
-        [data-theme="dark"] .pub-brand { color: #4ade80; }
-        .pub-brand-icon { width: 40px; height: 40px; }
-        .pub-nav-links { display: flex; align-items: center; gap: 2rem; list-style: none; }
-        .pub-nav-links a { text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.9rem; transition: color 0.2s; }
-        .pub-nav-links a:hover { color: var(--green); }
-        .pub-nav-links .btn-login { background: var(--orange); color: #fff; padding: 8px 20px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; transition: all 0.2s; }
-        .pub-nav-links .btn-login:hover { background: #c2410c; }
-        .mobile-toggle { display: none; background: none; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; cursor: pointer; color: var(--ink); }
-        @media (max-width: 768px) {
-            .pub-navbar { padding: 0 1rem; }
-            .pub-nav-links { display: none; position: fixed; top: 72px; left: 0; right: 0; background: var(--paper); flex-direction: column; padding: 1.5rem; gap: 1rem; border-bottom: 1px solid var(--border); }
-            .pub-nav-links.open { display: flex; }
-            .mobile-toggle { display: block; }
+            --text-heading: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+
+            --emerald-900: #064e3b;
+            --emerald-700: #047857;
+            --emerald-600: #059669;
+            --emerald-500: #10b981;
+            --emerald-400: #34d399;
+
+            --shadow-glass: 0 20px 50px -10px rgba(0, 0, 0, 0.08);
+            --shadow-glow: 0 0 40px -5px rgba(16, 185, 129, 0.25);
         }
 
-        .article-container { max-width: 900px; margin: 3.5rem auto 4rem; padding: 0 1.5rem; }
-        .article-box { background: var(--paper); border: 1px solid var(--border); padding: clamp(1.2rem, 4vw, 3.2rem); border-radius: 24px; box-shadow: 0 16px 42px -12px rgba(0,0,0,.08); animation: fadeInUp .6s ease; }
-        [data-theme="dark"] .article-box { background: #111827; border-color: #334155; box-shadow: 0 16px 42px -12px rgba(0,0,0,.35); }
-        .article-kicker { display:inline-flex; align-items:center; gap:6px; color:var(--green); background:rgba(23,107,69,.1); padding:6px 11px; border-radius:999px; font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.07em; margin-bottom:1rem; }
-        .cover-img { width: 100%; max-height: 470px; object-fit: cover; border-radius: 16px; margin-bottom: 2rem; display:block; }
-        .article-box h1 { font-size: clamp(1.65rem, 4vw, 2.7rem); font-weight: 850; color: var(--ink); margin-bottom: .8rem; letter-spacing: -.8px; line-height:1.2; }
-        .article-date { font-size: .83rem; color: var(--muted); padding-bottom: 1.4rem; margin-bottom: 1.6rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 6px; font-weight: 600; }
-        .article-content { font-size: 1.04rem; color: var(--ink); line-height: 1.9; }
-        .article-content p { margin-bottom: 1rem; }
-        .article-content::first-letter { font-size:2.8rem; font-weight:800; color:var(--green); float:left; line-height:.9; padding-right:5px; }
-        .share-note { margin-top:2rem; padding:1rem 1.1rem; border:1px solid var(--border); border-radius:13px; color:var(--muted); font-size:.82rem; display:flex; align-items:center; gap:8px; }
+        [data-theme="dark"] {
+            --bg-body: #050a08;
+            --bg-surface: #0a130f;
+            --bg-card: rgba(10, 19, 15, 0.85);
+            --border-glass: rgba(255, 255, 255, 0.09);
+            --border-glow: rgba(52, 211, 153, 0.45);
 
-        .back-link { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 1.5rem; text-decoration: none; color: var(--green); font-weight: 700; font-size: 0.9rem; transition: all 0.2s; }
-        .back-link:hover { transform: translateX(-4px); }
+            --text-heading: #f8fafc;
+            --text-body: #cbd5e1;
+            --text-muted: #8b9bb4;
 
-        .pub-footer { background: #0f172a; color: #94a3b8; padding: 3rem 2rem; text-align: center; font-size: 0.85rem; }
-        .pub-footer strong { color: #fff; display: block; font-size: 1rem; margin-bottom: 0.3rem; }
+            --shadow-glass: 0 24px 60px -10px rgba(0, 0, 0, 0.55);
+            --shadow-glow: 0 0 50px -5px rgba(52, 211, 153, 0.35);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-body);
+            color: var(--text-body);
+            line-height: 1.8;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .article-shell {
+            max-width: 920px;
+            margin: 6.5rem auto 5rem;
+            padding: 0 1.5rem;
+            position: relative;
+        }
+
+        .back-nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--emerald-600);
+            font-size: 0.92rem;
+            font-weight: 700;
+            text-decoration: none;
+            margin-bottom: 2rem;
+            transition: all 0.2s ease;
+        }
+        [data-theme="dark"] .back-nav-link { color: var(--emerald-400); }
+        .back-nav-link:hover { transform: translateX(-4px); }
+
+        .article-reader-box {
+            background: var(--bg-card);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid var(--border-glass);
+            border-radius: 28px;
+            padding: clamp(1.8rem, 5vw, 3.8rem);
+            box-shadow: var(--shadow-glass);
+            position: relative;
+            overflow: hidden;
+        }
+        .article-reader-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #10b981 0%, #06b6d4 100%);
+        }
+
+        .article-type-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: var(--emerald-600);
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1.4rem;
+        }
+        [data-theme="dark"] .article-type-pill { color: var(--emerald-400); }
+
+        .article-reader-box h1 {
+            font-family: var(--font-sans);
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            font-weight: 900;
+            color: var(--text-heading);
+            letter-spacing: -0.03em;
+            line-height: 1.25;
+            margin-bottom: 1rem;
+        }
+
+        .article-meta-bar {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            padding-bottom: 1.6rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-glass);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .article-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cover-photo-frame {
+            width: 100%;
+            max-height: 520px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+        .cover-photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .article-body-prose {
+            font-size: 1.1rem;
+            color: var(--text-heading);
+            line-height: 1.95;
+            font-weight: 400;
+        }
+        .article-body-prose p {
+            margin-bottom: 1.4rem;
+        }
+
+        .article-community-banner {
+            margin-top: 3.5rem;
+            padding: 1.6rem 2rem;
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(6, 182, 212, 0.05));
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+        }
     </style>
 </head>
 <body>
+
     @include('public.partials.navbar')
 
-    <main class="article-container">
-        <a href="{{ route('public.articles') }}" class="back-link">
-            <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
-            Kembali ke Daftar Kegiatan
+    <main class="article-shell">
+        <a href="{{ route('public.articles') }}" class="back-nav-link">
+            <i data-lucide="arrow-left" style="width:18px;height:18px;"></i>
+            <span>Kembali ke Dokumentasi Kegiatan</span>
         </a>
 
-        <article class="article-box">
-            <div class="article-kicker">
-                <i data-lucide="bookmark" style="width:14px;height:14px;"></i>
-                {{ $article->type === 'materi' ? 'Materi Pendidikan' : 'Dokumentasi Kegiatan' }}
+        <article class="article-reader-box">
+            <div class="article-type-pill">
+                <i data-lucide="compass" style="width:13px;height:13px;"></i>
+                <span>{{ $article->type === 'materi' ? 'Materi Pendidikan SAR' : 'Warta Ekspedisi Resmi' }}</span>
             </div>
-            @if($article->attachment_path && in_array(strtolower(pathinfo($article->attachment_path, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp', 'gif']))
-                <img src="{{ '/storage/' . ltrim($article->attachment_path, '/') }}" class="cover-img" alt="{{ $article->title }}">
-            @endif
 
             <h1>{{ $article->title }}</h1>
-            <div class="article-date">
-                <i data-lucide="calendar" style="width: 14px; height: 14px;"></i>
-                Dipublikasikan pada {{ $article->created_at->translatedFormat('d F Y H:i') }} WIB
+
+            <div class="article-meta-bar">
+                <div class="article-meta-item">
+                    <i data-lucide="calendar" style="width:15px;height:15px;color:#10b981;"></i>
+                    <span>{{ $article->created_at->translatedFormat('l, d F Y') }}</span>
+                </div>
+                <div class="article-meta-item">
+                    <i data-lucide="clock" style="width:15px;height:15px;"></i>
+                    <span>{{ $article->created_at->format('H:i') }} WIB</span>
+                </div>
+                <div class="article-meta-item">
+                    <i data-lucide="shield-check" style="width:15px;height:15px;color:#3b82f6;"></i>
+                    <span>Publikasi Terverifikasi GPA</span>
+                </div>
             </div>
 
-            <div class="article-content">
+            @if($article->attachment_path && in_array(strtolower(pathinfo($article->attachment_path, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp', 'gif']))
+                <div class="cover-photo-frame">
+                    <img src="{{ '/storage/' . ltrim($article->attachment_path, '/') }}" alt="{{ $article->title }}">
+                </div>
+            @endif
+
+            <div class="article-body-prose">
                 {!! nl2br(e($article->body)) !!}
             </div>
-            <div class="share-note">
-                <i data-lucide="heart" style="width:16px;height:16px;color:var(--orange);"></i>
-                Bagikan cerita ini dan dukung kegiatan Generasi Pencinta Alam GPA SMK Canda Bhirawa Pare.
+
+            <div class="article-community-banner">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width:44px;height:44px;border-radius:12px;background:rgba(16,185,129,0.15);display:flex;align-items:center;justify-content:center;color:#10b981;flex-shrink:0;">
+                        <i data-lucide="heart" style="width:22px;height:22px;"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold" style="color:var(--text-heading);font-size:0.95rem;">One Step For One Earth</div>
+                        <small class="text-body-secondary">Dukung terus kegiatan pelestarian alam SMK Canda Bhirawa Pare.</small>
+                    </div>
+                </div>
+                <a href="https://www.instagram.com/gpa_smkcbpare" target="_blank" rel="noopener" class="btn btn-success btn-sm px-4 py-2 rounded-pill fw-bold">
+                    Ikuti Instagram Kami &rarr;
+                </a>
             </div>
         </article>
     </main>
 
-    <footer class="pub-footer">
-        <strong>GENERASI PENCINTA ALAM (GPA)</strong>
-        <p>SMK Canda Bhirawa Pare &bull; Jl. Mayjen Mas Isman Tulungrejo, Kec. Pare, Kab. Kediri</p>
-        <p style="margin-top: 1rem; color: #475569; font-size: 0.8rem;">&copy; {{ date('Y') }} GPA SMK Canda Bhirawa Pare</p>
-    </footer>
+    @include('public.partials.footer')
 
-    <script>lucide.createIcons();</script>
+    <script>
+        lucide.createIcons();
+    </script>
 </body>
 </html>

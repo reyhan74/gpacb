@@ -6,7 +6,7 @@
     <title>Generasi Pencinta Alam — SMK Canda Bhirawa Pare</title>
     <link rel="icon" type="image/png" href="{{ $siteLogoUrl }}?v={{ $siteSettings->updated_at?->timestamp ?? time() }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <meta name="description" content="Website resmi Generasi Pencinta Alam (GPA) SMK Canda Bhirawa Pare Kediri. One Step For One Earth. Verifikasi NIA, kegiatan, dan portal anggota.">
+    <meta name="description" content="Website resmi Generasi Pencinta Alam (GPA) SMK Canda Bhirawa Pare Kediri. One Step For One Earth. Eksplorasi alam bebas, diklat SAR, pelestarian lingkungan, dan portal keanggotaan.">
 
     <script>
         (function(){
@@ -17,512 +17,1252 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
+        /* =========================================================
+           GPA DESIGN TOKENS & SYSTEM
+           ========================================================= */
         :root {
-            --green-900:#0a3d22; --green-800:#104b30; --green-700:#176b45; --green-600:#1a8a58;
-            --green-500:#22c55e; --green-400:#4ade80; --green-100:#dcfce7; --green-50:#f0fdf4;
-            --navy:#0f172a; --navy-800:#1e293b; --navy-700:#334155;
-            --paper:#f8fafc; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
-            --orange:#ea580c; --orange-light:#fed7aa;
-            --font:'Plus Jakarta Sans',-apple-system,sans-serif;
+            --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-display: 'Space Grotesk', var(--font-sans);
+
+            --bg-body: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-glass: rgba(255, 255, 255, 0.78);
+            --border-glass: rgba(226, 232, 240, 0.8);
+            --border-glow: rgba(34, 197, 94, 0.25);
+
+            --text-heading: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+
+            --emerald-950: #022c22;
+            --emerald-900: #064e3b;
+            --emerald-700: #047857;
+            --emerald-600: #059669;
+            --emerald-500: #10b981;
+            --emerald-400: #34d399;
+
+            --accent-amber: #f59e0b;
+            --accent-orange: #ea580c;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-cyan: #06b6d4;
+
+            --shadow-subtle: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+            --shadow-glass: 0 16px 40px -12px rgba(0, 0, 0, 0.08);
+            --shadow-glow: 0 0 35px -5px rgba(16, 185, 129, 0.25);
         }
+
         [data-theme="dark"] {
-            --paper:#090d16; --ink:#f1f5f9; --muted:#94a3b8; --border:rgba(255,255,255,0.08);
+            --bg-body: #050a08;
+            --bg-surface: #0a130f;
+            --bg-glass: rgba(10, 19, 15, 0.72);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --border-glow: rgba(52, 211, 153, 0.35);
+
+            --text-heading: #f8fafc;
+            --text-body: #cbd5e1;
+            --text-muted: #8b9bb4;
+
+            --shadow-subtle: 0 4px 24px -2px rgba(0, 0, 0, 0.3);
+            --shadow-glass: 0 20px 50px -10px rgba(0, 0, 0, 0.45);
+            --shadow-glow: 0 0 45px -5px rgba(52, 211, 153, 0.3);
         }
 
-        *{box-sizing:border-box;margin:0;padding:0;}
-        html{scroll-behavior:smooth;}
-        body{font-family:var(--font);background:var(--paper);color:var(--ink);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
-
-        /* ANIMATIONS */
-        @keyframes fadeInUp{from{opacity:0;transform:translateY(32px);}to{opacity:1;transform:translateY(0);}}
-        @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
-        @keyframes scaleIn{from{opacity:0;transform:scale(0.85);}to{opacity:1;transform:scale(1);}}
-        @keyframes slideDown{from{opacity:0;transform:translateY(-20px);}to{opacity:1;transform:translateY(0);}}
-        @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.6;}}
-        @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
-        .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease;}
-        .reveal.visible{opacity:1;transform:translateY(0);}
-        @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}.reveal{opacity:1;transform:none;}}
-
-        /* NAVBAR */
-        .pub-navbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:0 2rem;height:68px;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--border);transition:all .3s ease;animation:slideDown .5s ease;}
-        [data-theme="dark"] .pub-navbar{background:rgba(15,23,42,0.9);}
-        .pub-navbar.scrolled{box-shadow:0 4px 24px rgba(0,0,0,0.06);}
-        .pub-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--green-800);font-weight:800;font-size:1rem;}
-        [data-theme="dark"] .pub-brand{color:var(--green-400);}
-        .pub-brand-icon{width:40px;height:40px;}
-        .pub-nav-links{display:flex;align-items:center;gap:1.8rem;list-style:none;}
-        .pub-nav-links a{text-decoration:none;color:var(--muted);font-weight:600;font-size:.88rem;transition:color .2s;}
-        .pub-nav-links a:hover{color:var(--green-700);}
-        .pub-nav-links .btn-login{background:var(--orange);color:#fff;padding:8px 18px;border-radius:10px;font-weight:700;font-size:.85rem;transition:all .2s;}
-        .pub-nav-links .btn-login:hover{background:#c2410c;transform:translateY(-2px);box-shadow:0 6px 16px rgba(234,88,12,0.3);}
-        .mobile-toggle{display:none;background:none;border:1px solid var(--border);border-radius:8px;padding:6px 8px;cursor:pointer;color:var(--ink);}
-        @media(max-width:768px){
-            .pub-navbar{padding:0 1rem;}
-            .pub-nav-links{display:none;position:fixed;top:68px;left:0;right:0;background:var(--paper);flex-direction:column;padding:1.5rem;gap:1rem;border-bottom:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,0.08);}
-            .pub-nav-links.open{display:flex;animation:slideDown .3s ease;}
-            .mobile-toggle{display:block;}
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        #pilar {
+            scroll-margin-top: 100px;
+        }
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-body);
+            color: var(--text-body);
+            line-height: 1.65;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            position: relative;
         }
 
-        /* HERO */
-        .hero{color:#fff;padding:9rem 2rem 5rem;text-align:center;position:relative;overflow:hidden;background:linear-gradient(120deg,#38bdf8 0%,#60a5fa 35%,#818cf8 70%,#38bdf8 100%);background-size:240% 240%;animation:heroBlueShift 16s ease-in-out infinite;isolation:isolate;}
-        .hero::before{content:'';position:absolute;inset:-35% -10%;background:radial-gradient(circle at 18% 25%,rgba(224,242,254,.42),transparent 28%),radial-gradient(circle at 82% 20%,rgba(186,230,253,.34),transparent 30%),radial-gradient(circle at 55% 100%,rgba(30,64,175,.22),transparent 42%);pointer-events:none;z-index:-1;animation:heroGlow 10s ease-in-out infinite alternate;}
-        .hero::after{content:'';position:absolute;bottom:-45%;left:12%;width:70%;height:70%;border-radius:50%;border:1px solid rgba(255,255,255,.22);box-shadow:0 0 0 28px rgba(255,255,255,.06),0 0 0 56px rgba(255,255,255,.035);pointer-events:none;z-index:-1;animation:heroOrbit 14s ease-in-out infinite alternate;}
-        @keyframes heroBlueShift{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
-        @keyframes heroGlow{from{transform:translate3d(-2%,0,0) scale(1);}to{transform:translate3d(3%,2%,0) scale(1.08);}}
-        @keyframes heroOrbit{from{transform:translateX(-3%) rotate(-2deg);}to{transform:translateX(3%) rotate(2deg);}}
-        .hero-content{position:relative;z-index:2;max-width:820px;margin:0 auto;}
-        @media (prefers-reduced-motion: reduce){.hero,.hero::before,.hero::after{animation:none;}}
-        .hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);backdrop-filter:blur(6px);color:var(--green-100);padding:8px 18px;border-radius:24px;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1.2rem;animation:fadeIn .8s ease .2s both;}
-        .hero-motto{font-size:1.1rem;color:var(--orange-light);font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.8rem;animation:fadeIn .8s ease .25s both;}
-        .hero h1{font-size:3.8rem;font-weight:900;letter-spacing:-1.5px;line-height:1.05;margin-bottom:.8rem;animation:fadeInUp .8s ease .3s both;}
-        .hero h1 span{display:block;font-size:1.1rem;font-weight:600;letter-spacing:.2em;color:var(--green-100);margin-top:.4rem;text-transform:uppercase;}
-        .hero-desc{font-size:1.05rem;color:#bbf7d0;max-width:600px;margin:0 auto 2rem;line-height:1.7;animation:fadeInUp .8s ease .5s both;}
-        .hero-actions{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;animation:fadeInUp .8s ease .7s both;}
-        .hero-btn{display:inline-flex;align-items:center;gap:8px;padding:14px 26px;border-radius:14px;text-decoration:none;font-weight:700;font-size:.95rem;transition:all .25s ease;}
-        .hero-btn-primary{background:#fff;color:var(--green-800);box-shadow:0 8px 24px rgba(0,0,0,0.15);}
-        .hero-btn-primary:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,0.2);}
-        .hero-btn-secondary{background:rgba(255,255,255,0.12);color:#fff;backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.2);}
-        .hero-btn-secondary:hover{background:rgba(255,255,255,0.22);transform:translateY(-3px);}
-        @media(max-width:768px){.hero{padding:7rem 1.2rem 3.5rem;}.hero h1{font-size:2.4rem;}.hero-desc{font-size:.95rem;}.hero-motto{font-size:.9rem;}}
+        /* SPOTLIGHT CURSOR GLOW (Ambient Desktop Experience) */
+        #gpaSpotlight {
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            background: radial-gradient(650px circle at var(--x, 50%) var(--y, 50%), rgba(34, 197, 94, 0.05), transparent 80%);
+            transition: opacity 0.3s;
+        }
+        [data-theme="dark"] #gpaSpotlight {
+            background: radial-gradient(750px circle at var(--x, 50%) var(--y, 50%), rgba(52, 211, 153, 0.075), transparent 80%);
+        }
 
-        /* STATS */
-        .stats-section{max-width:1100px;margin:-3rem auto 0;padding:0 1.5rem;position:relative;z-index:10;}
-        .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;}
-        .stat-card{background:var(--paper);border:1px solid var(--border);border-radius:18px;padding:1.5rem 1rem;text-align:center;box-shadow:0 10px 28px -8px rgba(0,0,0,0.07);transition:transform .3s,box-shadow .3s;animation:scaleIn .5s ease both;}
-        [data-theme="dark"] .stat-card{background:#111827;border-color:var(--navy-700);box-shadow:0 10px 28px -8px rgba(0,0,0,0.3);}
-        .stat-card:hover{transform:translateY(-4px);box-shadow:0 16px 36px -8px rgba(0,0,0,0.12);}
-        .stat-card:nth-child(1){animation-delay:.1s;}.stat-card:nth-child(2){animation-delay:.15s;}.stat-card:nth-child(3){animation-delay:.2s;}.stat-card:nth-child(4){animation-delay:.25s;}
-        .stat-icon{width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:.6rem;}
-        .si-green{background:rgba(22,101,52,0.1);color:#166534;} .si-blue{background:rgba(59,130,246,0.1);color:#3b82f6;}
-        .si-orange{background:rgba(234,88,12,0.1);color:#ea580c;} .si-pink{background:rgba(219,39,119,0.1);color:#db2777;}
-        .stat-value{font-size:2.2rem;font-weight:800;color:var(--green-700);line-height:1;margin-bottom:.2rem;}
-        [data-theme="dark"] .stat-value{color:var(--green-400);}
-        .stat-label{font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
-        @media(max-width:768px){.stats-grid{grid-template-columns:repeat(2,1fr);}.stat-value{font-size:1.8rem;}}
-        @media(max-width:420px){.stats-grid{grid-template-columns:1fr;}}
+        /* REVEAL ANIMATIONS */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
 
-        /* SECTION COMMON */
-        .section-wrap{max-width:1100px;margin:0 auto;padding:4.5rem 1.5rem;}
-        .section-header{text-align:center;margin-bottom:2.5rem;}
-        .section-header h2{font-size:1.8rem;font-weight:800;color:var(--green-800);letter-spacing:-.5px;margin-bottom:.4rem;}
-        [data-theme="dark"] .section-header h2{color:var(--green-400);}
-        .section-header p{color:var(--muted);font-size:.95rem;max-width:580px;margin:0 auto;}
-        .section-divider{width:48px;height:3px;background:var(--green-700);border-radius:2px;margin:0 auto 1rem;}
+        /* =========================================================
+           HERO SECTION (LUXURY DEEP FOREST AURORA)
+           ========================================================= */
+        .hero {
+            position: relative;
+            padding: 9.5rem 1.5rem 6.5rem;
+            text-align: center;
+            overflow: hidden;
+            background: linear-gradient(180deg, #022014 0%, #053b24 55%, #022014 100%);
+            color: #ffffff;
+            isolation: isolate;
+        }
+        [data-theme="dark"] .hero {
+            background: linear-gradient(180deg, #02120a 0%, #062316 55%, #021008 100%);
+        }
 
-        /* KEGIATAN UNGGULAN */
-        .kegiatan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;}
-        .kegiatan-card{background:var(--paper);border:1px solid var(--border);border-radius:16px;padding:1.5rem 1rem;text-align:center;transition:transform .3s,box-shadow .3s;}
-        [data-theme="dark"] .kegiatan-card{background:#111827;border-color:var(--navy-700);}
-        .kegiatan-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px -6px rgba(0,0,0,0.1);}
-        .kegiatan-icon{width:48px;height:48px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:.8rem;transition:transform .3s cubic-bezier(.34,1.56,.64,1);}
-        .kegiatan-card:hover .kegiatan-icon{transform:scale(1.12) rotate(3deg);}
-        .kegiatan-card h3{font-size:.88rem;font-weight:700;color:var(--ink);margin-bottom:.3rem;}
-        .kegiatan-card p{font-size:.78rem;color:var(--muted);line-height:1.5;}
+        /* Ambient Aurora Mesh */
+        .hero-aurora {
+            position: absolute;
+            inset: -40% -20%;
+            pointer-events: none;
+            z-index: -1;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(52, 211, 153, 0.28), transparent 35%),
+                radial-gradient(circle at 80% 25%, rgba(6, 182, 212, 0.22), transparent 38%),
+                radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.16), transparent 45%),
+                radial-gradient(circle at 75% 75%, rgba(16, 185, 129, 0.24), transparent 40%);
+            filter: blur(55px);
+            animation: auroraBreathe 18s ease-in-out infinite alternate;
+        }
+        @keyframes auroraBreathe {
+            0% { transform: scale(1) rotate(0deg); opacity: 0.8; }
+            50% { transform: scale(1.08) rotate(2deg) translateY(-2%); opacity: 1; }
+            100% { transform: scale(0.96) rotate(-2deg) translateY(2%); opacity: 0.85; }
+        }
 
-        /* PILAR */
-        .pilar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem;}
-        .pilar-card{background:var(--paper);border:1px solid var(--border);border-radius:18px;padding:2rem 1.5rem;transition:transform .3s,box-shadow .3s;position:relative;overflow:hidden;}
-        [data-theme="dark"] .pilar-card{background:#111827;border-color:var(--navy-700);}
-        .pilar-card:hover{transform:translateY(-4px);box-shadow:0 16px 32px -8px rgba(0,0,0,0.1);}
-        .pilar-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
-        .pilar-card:nth-child(1)::before{background:var(--green-700);}.pilar-card:nth-child(2)::before{background:#3b82f6;}.pilar-card:nth-child(3)::before{background:var(--orange);}.pilar-card:nth-child(4)::before{background:#8b5cf6;}
-        .pilar-icon{width:52px;height:52px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:1rem;transition:transform .35s cubic-bezier(.34,1.56,.64,1);}
-        .pilar-card:hover .pilar-icon{transform:scale(1.12) rotate(3deg);}
-        .pi-green{background:rgba(22,101,52,0.1);color:#166534;} .pi-blue{background:rgba(59,130,246,0.1);color:#3b82f6;}
-        .pi-orange{background:rgba(234,88,12,0.1);color:#ea580c;} .pi-purple{background:rgba(139,92,246,0.1);color:#8b5cf6;}
-        .pilar-card h3{font-size:1.05rem;font-weight:700;color:var(--ink);margin-bottom:.4rem;}
-        .pilar-card p{font-size:.88rem;color:var(--muted);line-height:1.6;}
+        /* Fine Topographic / Grid Overlay */
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-size: 50px 50px;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+            pointer-events: none;
+            z-index: -1;
+            mask-image: radial-gradient(ellipse at center, rgba(0,0,0,1) 30%, transparent 80%);
+            -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,1) 30%, transparent 80%);
+        }
 
-        /* INSTAGRAM CTA */
-        .ig-section{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-800) 100%);padding:4rem 1.5rem;text-align:center;position:relative;overflow:hidden;}
-        .ig-section::before{content:'';position:absolute;top:-30%;right:-10%;width:400px;height:400px;border-radius:50%;background:rgba(234,88,12,0.04);}
-        .ig-inner{max-width:700px;margin:0 auto;position:relative;z-index:2;}
-        .ig-icon{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);display:inline-flex;align-items:center;justify-content:center;margin-bottom:1.2rem;}
-        .ig-section h2{color:#fff;font-size:1.6rem;font-weight:800;margin-bottom:.6rem;}
-        .ig-section .ig-handle{color:var(--green-400);font-size:1.1rem;font-weight:700;margin-bottom:.6rem;}
-        .ig-section .ig-bio{color:#94a3b8;font-size:.95rem;margin-bottom:1.5rem;line-height:1.6;}
-        .ig-highlights{display:flex;justify-content:center;gap:.6rem;flex-wrap:wrap;margin-bottom:2rem;}
-        .ig-hl{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);color:#cbd5e1;padding:6px 14px;border-radius:20px;font-size:.75rem;font-weight:600;transition:all .2s;}
-        .ig-hl:hover{background:rgba(255,255,255,0.15);color:#fff;}
-        .ig-btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#f09433,#dc2743,#bc1888);color:#fff;padding:14px 28px;border-radius:14px;text-decoration:none;font-weight:700;font-size:.95rem;transition:all .25s;box-shadow:0 6px 20px rgba(220,39,67,0.3);}
-        .ig-btn:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(220,39,67,0.4);}
+        .hero-container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
 
-        /* CTA JOIN */
-        .cta-section{background:linear-gradient(135deg,var(--green-800) 0%,var(--green-700) 100%);padding:4.5rem 1.5rem;text-align:center;position:relative;overflow:hidden;}
-        .cta-section::before{content:'';position:absolute;top:-30%;left:-10%;width:350px;height:350px;border-radius:50%;background:rgba(255,255,255,0.03);}
-        .cta-inner{max-width:680px;margin:0 auto;position:relative;z-index:2;}
-        .cta-section h2{color:#fff;font-size:2rem;font-weight:800;margin-bottom:.6rem;}
-        .cta-section p{color:#bbf7d0;font-size:1rem;margin-bottom:2rem;line-height:1.7;}
-        .cta-btn{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--green-800);padding:14px 32px;border-radius:14px;text-decoration:none;font-weight:700;font-size:1rem;box-shadow:0 8px 24px rgba(0,0,0,0.15);transition:all .25s;}
-        .cta-btn:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,0.2);}
+        /* Top Pill Badge */
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, 0.09);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #dcfce7;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+        .hero-badge:hover {
+            border-color: rgba(74, 222, 128, 0.5);
+            box-shadow: 0 0 25px rgba(74, 222, 128, 0.3);
+            transform: translateY(-2px);
+        }
+        .pulse-beacon {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+            animation: beaconPulse 2s infinite;
+        }
+        @keyframes beaconPulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
 
-        /* ARTICLES */
-        .articles-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.2rem;}
-        .article-card{background:var(--paper);border:1px solid var(--border);border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s;}
-        [data-theme="dark"] .article-card{background:#111827;border-color:var(--navy-700);}
-        .article-card:hover{transform:translateY(-4px);box-shadow:0 16px 32px -8px rgba(0,0,0,0.1);}
-        .article-cover{height:180px;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--green-800),var(--green-700));}
-        .article-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease;}
-        .article-card:hover .article-cover img{transform:scale(1.06);}
-        .article-cover::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.38));pointer-events:none;}
-        .article-type{position:absolute;z-index:2;left:12px;top:12px;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--green-700);font-size:.65rem;font-weight:800;text-transform:uppercase;}
-        .article-card-body{padding:1.2rem;flex:1;display:flex;flex-direction:column;}
-        .article-card-body h3{font-size:1rem;font-weight:800;margin-bottom:.4rem;color:var(--ink);line-height:1.35;}
-        .article-card-body p{font-size:.85rem;color:var(--muted);margin-bottom:.8rem;line-height:1.5;}
-        .article-meta{font-size:.75rem;color:var(--muted);margin-top:auto;font-weight:600;display:flex;justify-content:space-between;gap:.5rem;}
-        .article-read{color:var(--green-700);font-weight:800;white-space:nowrap;}
-        .article-placeholder{grid-column:1/-1;text-align:center;padding:3rem;background:var(--paper);border:1px solid var(--border);border-radius:16px;color:var(--muted);}
-        [data-theme="dark"] .article-placeholder{background:#111827;border-color:var(--navy-700);}
+        /* Motto & Title */
+        .hero-motto {
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 800;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: #fbbf24;
+            margin-bottom: 0.8rem;
+            text-shadow: 0 2px 14px rgba(251, 191, 36, 0.4);
+            display: inline-block;
+        }
+        .hero h1 {
+            font-family: var(--font-sans);
+            font-size: 4rem;
+            font-weight: 900;
+            letter-spacing: -0.04em;
+            line-height: 1.05;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ffffff 40%, #86efac 80%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-school {
+            display: block;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #bbf7d0;
+            margin-top: 0.5rem;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+        .hero-desc {
+            font-size: 1.15rem;
+            color: #e2e8f0;
+            max-width: 680px;
+            margin: 0 auto 2.4rem;
+            line-height: 1.8;
+            font-weight: 400;
+        }
 
-        /* FOOTER */
-        .pub-footer{background:var(--navy);color:#94a3b8;padding:3.5rem 2rem 1.5rem;margin-top:0;}
-        .footer-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2.5rem;}
-        .footer-brand h3{color:#fff;font-size:1.1rem;font-weight:800;margin-bottom:.6rem;}
-        .footer-brand p{font-size:.85rem;line-height:1.7;}
-        .footer-col h4{color:#fff;font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.8rem;}
-        .footer-col a{display:block;color:#94a3b8;text-decoration:none;font-size:.85rem;padding:3px 0;transition:color .2s;}
-        .footer-col a:hover{color:var(--green-400);}
-        .footer-social{display:flex;gap:.6rem;margin-top:1rem;}
-        .footer-social a{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,0.06);display:grid;place-items:center;color:#94a3b8;transition:all .2s;text-decoration:none;}
-        .footer-social a:hover{background:var(--green-700);color:#fff;}
-        .footer-bottom{max-width:1100px;margin:2.5rem auto 0;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,0.06);text-align:center;font-size:.78rem;color:#475569;}
-        @media(max-width:768px){.footer-inner{grid-template-columns:1fr;gap:1.5rem;}}
+        /* Actions */
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2.5rem;
+        }
+        .btn-luxury-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 32px;
+            border-radius: 15px;
+            font-weight: 800;
+            font-size: 0.98rem;
+            text-decoration: none;
+            background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+            color: #064e3b;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25), 0 0 20px rgba(255, 255, 255, 0.4);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-luxury-primary::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(34, 197, 94, 0.3), transparent);
+            transition: left 0.75s ease;
+        }
+        .btn-luxury-primary:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3), 0 0 35px rgba(74, 222, 128, 0.6);
+            color: #047857;
+        }
+        .btn-luxury-primary:hover::after {
+            left: 120%;
+        }
+
+        .btn-luxury-glass {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 30px;
+            border-radius: 15px;
+            font-weight: 700;
+            font-size: 0.98rem;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-luxury-glass:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-4px);
+            color: #ffffff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Live Feature Pill Strip */
+        .hero-ribbon {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 22px;
+            background: rgba(0, 0, 0, 0.28);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+        .hero-ribbon-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #4ade80;
+        }
+
+        @media (max-width: 768px) {
+            .hero { padding: 7.5rem 1.25rem 4.5rem; }
+            .hero h1 { font-size: 2.5rem; }
+            .hero-school { font-size: 0.95rem; }
+            .hero-desc { font-size: 1rem; }
+            .hero-ribbon { flex-direction: column; gap: 4px; border-radius: 20px; }
+            .hero-ribbon-dot { display: none; }
+        }
+
+        /* =========================================================
+           FLOATING STATS / TELEMETRY CARDS
+           ========================================================= */
+        .stats-wrap {
+            max-width: 1240px;
+            margin: -3.2rem auto 0;
+            padding: 0 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+        }
+        .stat-card-luxury {
+            background: var(--bg-surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 22px;
+            padding: 1.8rem 1.4rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-glass), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        [data-theme="dark"] .stat-card-luxury {
+            background: rgba(10, 20, 15, 0.75);
+            box-shadow: var(--shadow-glass), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+        }
+        .stat-card-luxury::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #10b981, #06b6d4);
+            opacity: 0.8;
+            transition: height 0.3s ease;
+        }
+        .stat-card-luxury:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-glow), 0 20px 40px -15px rgba(0,0,0,0.15);
+            border-color: var(--border-glow);
+        }
+        .stat-card-luxury:hover::before {
+            height: 5px;
+        }
+        .stat-icon-frame {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.1rem;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .stat-card-luxury:hover .stat-icon-frame {
+            transform: scale(1.1) rotate(4deg);
+        }
+        .icon-emerald { background: rgba(16, 185, 129, 0.12); color: #10b981; }
+        .icon-blue { background: rgba(59, 130, 246, 0.12); color: #3b82f6; }
+        .icon-amber { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+        .icon-purple { background: rgba(139, 92, 246, 0.12); color: #8b5cf6; }
+
+        .stat-number {
+            font-family: var(--font-display);
+            font-size: 2.7rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1;
+            margin-bottom: 0.35rem;
+            background: linear-gradient(135deg, var(--text-heading) 45%, #15803d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        [data-theme="dark"] .stat-number {
+            background: linear-gradient(135deg, #ffffff 40%, #86efac 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-caption {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 991px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .stat-number { font-size: 2.2rem; }
+        }
+
+        /* =========================================================
+           SECTION SHELL & LUXURY HEADERS
+           ========================================================= */
+        .section-shell {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 5.5rem 1.5rem;
+            position: relative;
+        }
+        .section-badge-center {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 16px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: var(--emerald-600);
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            margin-bottom: 0.8rem;
+        }
+        [data-theme="dark"] .section-badge-center {
+            color: #4ade80;
+            background: rgba(34, 197, 94, 0.1);
+            border-color: rgba(74, 222, 128, 0.2);
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+        }
+        .section-header h2 {
+            font-family: var(--font-sans);
+            font-size: 2.4rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            color: var(--text-heading);
+            margin-bottom: 0.6rem;
+        }
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 620px;
+            margin: 0 auto;
+        }
+
+        /* =========================================================
+           KEGIATAN UNGGULAN (BENTO CARDS)
+           ========================================================= */
+        .kegiatan-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.4rem;
+        }
+        .kegiatan-card-lux {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 1.8rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: var(--shadow-subtle);
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+        }
+        .kegiatan-card-lux:hover {
+            transform: translateY(-6px);
+            border-color: var(--border-glow);
+            box-shadow: var(--shadow-glass);
+            color: inherit;
+        }
+        .kegiatan-icon-lux {
+            width: 52px;
+            height: 52px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.2rem;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .kegiatan-card-lux:hover .kegiatan-icon-lux {
+            transform: scale(1.12) rotate(4deg);
+        }
+        .kegiatan-card-lux h3 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-heading);
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+        .kegiatan-card-lux p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            flex: 1;
+        }
+        .kegiatan-doc-link {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--emerald-600);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: auto;
+            transition: gap 0.2s ease;
+        }
+        [data-theme="dark"] .kegiatan-doc-link { color: var(--emerald-400); }
+        .kegiatan-card-lux:hover .kegiatan-doc-link { gap: 8px; }
+
+        /* =========================================================
+           DIVISI & KEANGGOTAAN (LUXURY PILLARS)
+           ========================================================= */
+        .pilar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.4rem;
+        }
+        .pilar-card-lux {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            border-radius: 22px;
+            padding: 2.2rem 1.8rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-subtle);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .pilar-card-lux:hover {
+            transform: translateY(-6px);
+            border-color: var(--border-glow);
+            box-shadow: var(--shadow-glass);
+        }
+        .pilar-top-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+        .pilar-card-lux:nth-child(1) .pilar-top-glow { background: linear-gradient(90deg, #10b981, #059669); }
+        .pilar-card-lux:nth-child(2) .pilar-top-glow { background: linear-gradient(90deg, #3b82f6, #2563eb); }
+        .pilar-card-lux:nth-child(3) .pilar-top-glow { background: linear-gradient(90deg, #f59e0b, #d97706); }
+        .pilar-card-lux:nth-child(4) .pilar-top-glow { background: linear-gradient(90deg, #8b5cf6, #7c3aed); }
+        .pilar-card-lux:nth-child(5) .pilar-top-glow { background: linear-gradient(90deg, #06b6d4, #0891b2); }
+
+        .pilar-icon-frame {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.3rem;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .pilar-card-lux:hover .pilar-icon-frame {
+            transform: scale(1.12) rotate(3deg);
+        }
+        .pilar-card-lux h3 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-heading);
+            margin-bottom: 0.6rem;
+            letter-spacing: -0.01em;
+        }
+        .pilar-card-lux p {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            line-height: 1.65;
+        }
+
+        /* =========================================================
+           DOKUMENTASI & ARTIKEL KEGIATAN
+           ========================================================= */
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+        .article-card-lux {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            border-radius: 22px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            color: inherit;
+            box-shadow: var(--shadow-subtle);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .article-card-lux:hover {
+            transform: translateY(-6px);
+            border-color: var(--border-glow);
+            box-shadow: var(--shadow-glass);
+            color: inherit;
+        }
+        .article-cover-lux {
+            height: 210px;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #064e3b, #047857);
+        }
+        .article-cover-lux img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .article-card-lux:hover .article-cover-lux img {
+            transform: scale(1.08);
+        }
+        .article-cover-lux::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, 0.55));
+            pointer-events: none;
+        }
+        .article-tag {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            z-index: 2;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.92);
+            color: #065f46;
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .article-body-lux {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .article-body-lux h3 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-heading);
+            margin-bottom: 0.5rem;
+            line-height: 1.35;
+        }
+        .article-body-lux p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 1.2rem;
+        }
+        .article-footer-lux {
+            margin-top: auto;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-glass);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .article-read-btn {
+            color: var(--emerald-600);
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: gap 0.2s ease;
+        }
+        [data-theme="dark"] .article-read-btn { color: var(--emerald-400); }
+        .article-card-lux:hover .article-read-btn { gap: 7px; }
+
+        /* =========================================================
+           INSTAGRAM COMMUNITY SHOWCASE
+           ========================================================= */
+        .ig-showcase {
+            background: linear-gradient(135deg, #091410 0%, #030806 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 30px;
+            padding: 4.5rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.5);
+            color: #ffffff;
+        }
+        .ig-showcase::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(225, 48, 108, 0.12), transparent 70%);
+            pointer-events: none;
+        }
+        .ig-content-box {
+            max-width: 720px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+        .ig-emblem {
+            width: 72px;
+            height: 72px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 12px 30px rgba(220, 39, 67, 0.35);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .ig-showcase:hover .ig-emblem {
+            transform: scale(1.08) rotate(-4deg);
+        }
+        .ig-showcase h2 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+        .ig-tag-handle {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #38bdf8;
+            margin-bottom: 0.8rem;
+        }
+        .ig-bio-text {
+            color: #94a3b8;
+            font-size: 1rem;
+            line-height: 1.7;
+            margin-bottom: 2rem;
+        }
+        .ig-tags-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 2.2rem;
+        }
+        .ig-tag-chip {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            padding: 7px 16px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            transition: all 0.25s;
+        }
+        .ig-tag-chip:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+        .btn-ig-gradient {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 14px 34px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #f09433, #dc2743, #bc1888);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.98rem;
+            text-decoration: none;
+            box-shadow: 0 10px 28px rgba(220, 39, 67, 0.35);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-ig-gradient:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 38px rgba(220, 39, 67, 0.5);
+            color: #ffffff;
+        }
+
+        /* =========================================================
+           GRAND CTA BANNER
+           ========================================================= */
+        .cta-grand {
+            background: linear-gradient(135deg, #064e3b 0%, #047857 50%, #065f46 100%);
+            border-radius: 30px;
+            padding: 4.5rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(4, 120, 87, 0.28);
+            color: #ffffff;
+        }
+        .cta-grand::before {
+            content: '';
+            position: absolute;
+            top: -40%;
+            left: -10%;
+            width: 450px;
+            height: 450px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.12), transparent 70%);
+            pointer-events: none;
+        }
+        .cta-grand-inner {
+            max-width: 720px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+        .cta-grand h2 {
+            font-size: 2.4rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.8rem;
+        }
+        .cta-grand p {
+            color: #dcfce7;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            margin-bottom: 2.2rem;
+        }
+        .cta-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* REDUCED MOTION */
+        @media (prefers-reduced-motion: reduce) {
+            *, ::before, ::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+            .reveal { opacity: 1 !important; transform: none !important; }
+        }
     </style>
 </head>
 <body>
 
+    <!-- AMBIENT SPOTLIGHT -->
+    <div id="gpaSpotlight"></div>
+
     <!-- NAVBAR -->
     @include('public.partials.navbar')
 
-    <!-- HERO -->
+    <!-- HERO SECTION -->
     <header class="hero">
-        <div class="hero-content">
-            <span class="hero-badge">
-                <i data-lucide="mountain" style="width:14px;height:14px;"></i>
-                Ekstrakurikuler Pencinta Alam
-            </span>
-            <div class="hero-motto">💎 One Step For One Earth</div>
-            <h1>GENERASI<br>PENCINTA ALAM
-                <span>SMK Canda Bhirawa Pare — Kediri</span>
+        <div class="hero-aurora"></div>
+        <div class="hero-grid"></div>
+
+        <div class="hero-container">
+            <div class="hero-badge">
+                <span class="pulse-beacon"></span>
+                <span>Ekstrakurikuler Resmi SMK CB Pare</span>
+            </div>
+
+            <div>
+                <span class="hero-motto">💎 One Step For One Earth</span>
+            </div>
+
+            <h1>
+                GENERASI PENCINTA ALAM
+                <span class="hero-school">SMK Canda Bhirawa Pare — Kediri</span>
             </h1>
-            <p class="hero-desc">Membentuk karakter pemuda berwawasan lingkungan, tangguh di alam bebas, dan berintegritas tinggi melalui pendidikan, pelatihan, dan aksi nyata pelestarian alam.</p>
+
+            <p class="hero-desc">
+                Wadah pembentukan karakter pemuda bermental tangguh di alam bebas, berwawasan ekologi, dan berintegritas tinggi melalui pelatihan kepanduan, ekspedisi gunung, serta aksi nyata konservasi lingkungan.
+            </p>
+
             <div class="hero-actions">
-                <a href="{{ route('public.candidates.create') }}" class="hero-btn hero-btn-primary">
-                    <i data-lucide="user-plus" style="width:18px;height:18px;"></i>
-                    Daftar Sekarang
+                <a href="{{ route('public.candidates.create') }}" class="btn-luxury-primary">
+                    <i data-lucide="user-plus" style="width:20px;height:20px;"></i>
+                    <span>Daftar Calon Anggota</span>
                 </a>
-                <a href="{{ route('login') }}" class="hero-btn hero-btn-secondary">
-                    <i data-lucide="id-card" style="width:18px;height:18px;"></i>
-                    Portal Anggota
+
+                <a href="{{ route('public.check-nia') }}" class="btn-luxury-glass">
+                    <i data-lucide="badge-check" style="width:20px;height:20px;color:#4ade80;"></i>
+                    <span>Verifikasi Nomor NIA</span>
                 </a>
+            </div>
+
+            <div>
+                <div class="hero-ribbon">
+                    <span>⚡ Terdata 26+ Angkatan</span>
+                    <span class="hero-ribbon-dot"></span>
+                    <span>100% KTA Digital Resmi</span>
+                    <span class="hero-ribbon-dot"></span>
+                    <span>Aktif Mengabdi Sejak 1994</span>
+                </div>
             </div>
         </div>
     </header>
 
-    <!-- STATISTICS -->
-    <section class="stats-section">
+    <!-- FLOATING TELEMETRY / STATISTICS -->
+    <section class="stats-wrap">
         <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-icon si-green"><i data-lucide="users" style="width:22px;height:22px;"></i></div>
-                <div class="stat-value" data-count="{{ $totalAnggota }}">0</div>
-                <div class="stat-label">Total Anggota</div>
+            <div class="stat-card-luxury reveal">
+                <div class="stat-icon-frame icon-emerald">
+                    <i data-lucide="users" style="width:24px;height:24px;"></i>
+                </div>
+                <div class="stat-number" data-count="{{ $totalAnggota }}">0</div>
+                <div class="stat-caption">Anggota Terdaftar</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-icon si-blue"><i data-lucide="layers" style="width:22px;height:22px;"></i></div>
-                <div class="stat-value" data-count="{{ $totalAngkatan }}">0</div>
-                <div class="stat-label">Angkatan Terdata</div>
+
+            <div class="stat-card-luxury reveal">
+                <div class="stat-icon-frame icon-blue">
+                    <i data-lucide="layers" style="width:24px;height:24px;"></i>
+                </div>
+                <div class="stat-number" data-count="{{ $totalAngkatan }}">0</div>
+                <div class="stat-caption">Angkatan Kelulusan</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-icon si-orange"><i data-lucide="id-card" style="width:22px;height:22px;"></i></div>
-                <div class="stat-value">100%</div>
-                <div class="stat-label">KTA Digital Resmi</div>
+
+            <div class="stat-card-luxury reveal">
+                <div class="stat-icon-frame icon-amber">
+                    <i data-lucide="shield-check" style="width:24px;height:24px;"></i>
+                </div>
+                <div class="stat-number">100%</div>
+                <div class="stat-caption">KTA Digital Resmi</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-icon si-pink"><i data-lucide="instagram" style="width:22px;height:22px;"></i></div>
-                <div class="stat-value" data-count="549">0</div>
-                <div class="stat-label">Followers Instagram</div>
+
+            <div class="stat-card-luxury reveal">
+                <div class="stat-icon-frame icon-purple">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg>
+                </div>
+                <div class="stat-number" data-count="549">0</div>
+                <div class="stat-caption">Komunitas Instagram</div>
             </div>
         </div>
     </section>
 
-    <!-- KEGIATAN UNGGULAN -->
-    <section class="section-wrap reveal">
-        <div class="section-header">
-            <div class="section-divider"></div>
-            <h2>Kegiatan Unggulan GPA</h2>
-            <p>Program rutin dan agenda tahunan yang menjadi ciri khas Generasi Pencinta Alam SMK CB Pare.</p>
+    <!-- KEGIATAN UNGGULAN SECTION -->
+    <section class="section-shell">
+        <div class="section-header reveal">
+            <span class="section-badge-center">
+                <i data-lucide="sparkles" style="width:13px;height:13px;"></i>
+                Program Unggulan
+            </span>
+            <h2>Agenda & Kegiatan Rutin</h2>
+            <p>Berbagai agenda pendidikan dan petualangan tahunan yang menjadi identitas kebanggaan keluarga besar GPA SMK CB Pare.</p>
         </div>
+
         <div class="kegiatan-grid">
-            <div class="kegiatan-card reveal">
-                <div class="kegiatan-icon" style="background:rgba(22,101,52,0.1);color:#166534;">
-                    <i data-lucide="calendar-check" style="width:24px;height:24px;"></i>
-                </div>
-                <h3>Latihan Mingguan</h3>
-                <p>Latihan fisik, teknik, dan materi keorganisasian setiap minggu</p>
-            </div>
-            <div class="kegiatan-card reveal">
-                <div class="kegiatan-icon" style="background:rgba(234,88,12,0.1);color:#ea580c;">
-                    <i data-lucide="shield-alert" style="width:24px;height:24px;"></i>
-                </div>
-                <h3>DIKLAT SAR</h3>
-                <p>Pendidikan & Latihan Search and Rescue bersama tim SAR profesional</p>
-            </div>
-            <div class="kegiatan-card reveal">
-                <div class="kegiatan-icon" style="background:rgba(59,130,246,0.1);color:#3b82f6;">
-                    <i data-lucide="tent" style="width:24px;height:24px;"></i>
-                </div>
-                <h3>Fun Camp</h3>
-                <p>Perkemahan rekreatif untuk mempererat kekeluargaan antar angkatan</p>
-            </div>
-            <div class="kegiatan-card reveal">
-                <div class="kegiatan-icon" style="background:rgba(139,92,246,0.1);color:#8b5cf6;">
-                    <i data-lucide="mountain-snow" style="width:24px;height:24px;"></i>
-                </div>
-                <h3>GMP (Gladian Medan Pendakian)</h3>
-                <p>Gladian pendakian gunung sebagai ujian akhir kemampuan anggota</p>
-            </div>
-            <div class="kegiatan-card reveal">
-                <div class="kegiatan-icon" style="background:rgba(219,39,119,0.1);color:#db2777;">
-                    <i data-lucide="compass" style="width:24px;height:24px;"></i>
-                </div>
-                <h3>GPA Dolan</h3>
-                <p>Eksplorasi wisata alam dan edukasi lingkungan bersama seluruh anggota</p>
-            </div>
-            <div class="kegiatan-card reveal">
-                <div class="kegiatan-icon" style="background:rgba(245,158,11,0.1);color:#f59e0b;">
-                    <i data-lucide="clipboard-list" style="width:24px;height:24px;"></i>
-                </div>
-                <h3>RAT (Rapat Anggota Tahunan)</h3>
-                <p>Musyawarah tahunan evaluasi program dan pemilihan kepengurusan baru</p>
-            </div>
-            <div class="kegiatan-card reveal">
-                <div class="kegiatan-icon" style="background:rgba(16,185,129,0.1);color:#10b981;">
-                    <i data-lucide="utensils" style="width:24px;height:24px;"></i>
-                </div>
-                <h3>Bukber & Bakar-Bakar</h3>
-                <p>Momen kebersamaan buka bersama dan acara bonfire antar anggota</p>
-            </div>
-            <div class="kegiatan-card reveal">
-                <div class="kegiatan-icon" style="background:rgba(99,102,241,0.1);color:#6366f1;">
-                    <i data-lucide="graduation-cap" style="width:24px;height:24px;"></i>
-                </div>
-                <h3>DIKSAR (Pendidikan Dasar)</h3>
-                <p>Pelatihan dasar calon anggota baru: navigasi, survival, dan mental</p>
-            </div>
+            @forelse($featuredActivities as $activity)
+                @php($activityBg = $activity->color ? $activity->color.'18' : 'rgba(16,185,129,0.12)')
+                @php($activityColor = $activity->color ?? '#10b981')
+                @if($activity->link_url)
+                    <a href="{{ $activity->link_url }}" target="_blank" rel="noopener" class="kegiatan-card-lux reveal">
+                @else
+                    <div class="kegiatan-card-lux reveal">
+                @endif
+                    <div class="kegiatan-icon-lux" style="background: {{ $activityBg }}; color: {{ $activityColor }};">
+                        @if($activity->logo_path)
+                            <img src="{{ asset('storage/'.$activity->logo_path) }}" alt="Logo {{ $activity->title }}" style="width:36px;height:36px;object-fit:contain;border-radius:10px;">
+                        @else
+                            <i data-lucide="{{ $activity->icon }}" style="width:26px;height:26px;"></i>
+                        @endif
+                    </div>
+                    <h3>{{ $activity->title }}</h3>
+                    <p>{{ $activity->description }}</p>
+                    @if($activity->link_url)
+                        <span class="kegiatan-doc-link">
+                            <span>Dokumentasi Lengkap</span>
+                            <i data-lucide="arrow-up-right" style="width:14px;height:14px;"></i>
+                        </span>
+                    @else
+                        <span class="kegiatan-doc-link text-body-secondary" style="opacity: 0.65; cursor: default;">
+                            <span>Agenda Resmi GPA</span>
+                            <i data-lucide="shield-check" style="width:14px;height:14px;"></i>
+                        </span>
+                    @endif
+                @if($activity->link_url)
+                    </a>
+                @else
+                    </div>
+                @endif
+            @empty
+                <div class="text-center py-5 text-body-secondary col-12">Belum ada kegiatan unggulan aktif.</div>
+            @endforelse
         </div>
     </section>
 
-    <!-- PILAR ORGANISASI -->
-    <section class="section-wrap reveal" id="pilar">
-        <div class="section-header">
-            <div class="section-divider"></div>
-            <h2>Empat Pilar Organisasi</h2>
-            <p>Fondasi kegiatan yang membentuk karakter dan kompetensi setiap anggota GPA.</p>
+    <!-- DIVISI-DIVISI ORGANISASI -->
+    <section class="section-shell" id="pilar" style="padding-top: 1rem;">
+        <div class="section-header reveal">
+            <span class="section-badge-center">
+                <i data-lucide="shield" style="width:13px;height:13px;"></i>
+                Struktur Divisi
+            </span>
+            <h2>Divisi Keahlian & Spesialisasi</h2>
+            <p>Pilar pembinaan kompetensi kepecintaalaman bagi seluruh siswa anggota Generasi Pencinta Alam.</p>
         </div>
+
         <div class="pilar-grid">
-            <div class="pilar-card reveal">
-                <div class="pilar-icon pi-green">
-                    <i data-lucide="graduation-cap" style="width:26px;height:26px;"></i>
+            <div class="pilar-card-lux reveal">
+                <div class="pilar-top-glow"></div>
+                <div class="pilar-icon-frame icon-emerald">
+                    <i data-lucide="graduation-cap" style="width:28px;height:28px;"></i>
                 </div>
-                <h3>Pendidikan & Pelatihan</h3>
-                <p>DIKSAR, DIKLAT SAR, pelatihan navigasi darat, P3K, tali-temali, dan survival di alam terbuka. Materi diajarkan oleh senior berpengalaman dan instruktur profesional.</p>
+                <h3>Divisi Pendidikan & Diklat SAR</h3>
+                <p>Mengelola DIKSAR, orientasi alam terbuka, navigasi darat kompas bidik, survival, dan manajemen pertolongan pertama (P3K).</p>
             </div>
-            <div class="pilar-card reveal">
-                <div class="pilar-icon pi-blue">
-                    <i data-lucide="mountain" style="width:26px;height:26px;"></i>
+
+            <div class="pilar-card-lux reveal">
+                <div class="pilar-top-glow"></div>
+                <div class="pilar-icon-frame icon-blue">
+                    <i data-lucide="mountain" style="width:28px;height:28px;"></i>
                 </div>
-                <h3>Ekspedisi & Pendakian</h3>
-                <p>Pendakian gunung-gunung di Jawa Timur dan Nusantara — Arjuno, Welirang, Semeru, Lawu — sebagai ujian ketahanan fisik, mental, dan kekompakan tim.</p>
+                <h3>Divisi Ekspedisi & Pendakian</h3>
+                <p>Merancang manajemen perjalanan dan pendakian gunung hutan untuk melatih ketahanan fisik, kepemimpinan, dan etika pendaki.</p>
             </div>
-            <div class="pilar-card reveal">
-                <div class="pilar-icon pi-orange">
-                    <i data-lucide="leaf" style="width:26px;height:26px;"></i>
+
+            <div class="pilar-card-lux reveal">
+                <div class="pilar-top-glow"></div>
+                <div class="pilar-icon-frame icon-amber">
+                    <i data-lucide="leaf" style="width:28px;height:28px;"></i>
                 </div>
-                <h3>Konservasi & Lingkungan</h3>
-                <p>Aksi bersih sungai, reboisasi, pengolahan sampah, dan edukasi pelestarian alam kepada masyarakat sekitar Kab. Kediri. Berkolaborasi dengan Forum Kali Brantas.</p>
+                <h3>Divisi Konservasi Lingkungan</h3>
+                <p>Aksi nyata reboisasi pohon, pembersihan aliran sungai, kampanye zero-waste, dan edukasi pelestarian keanekaragaman hayati.</p>
             </div>
-            <div class="pilar-card reveal">
-                <div class="pilar-icon pi-purple">
-                    <i data-lucide="anchor" style="width:26px;height:26px;"></i>
+
+            <div class="pilar-card-lux reveal">
+                <div class="pilar-top-glow"></div>
+                <div class="pilar-icon-frame icon-purple">
+                    <i data-lucide="anchor" style="width:28px;height:28px;"></i>
                 </div>
-                <h3>Panjat Tebing & Keahlian</h3>
-                <p>Latihan rock climbing indoor & outdoor, rappelling, serta vertical rescue. Meningkatkan kekuatan fisik, keberanian, dan keterampilan teknis ketinggian.</p>
+                <h3>Divisi Rock Climbing / Panjat Tebing</h3>
+                <p>Pelatihan teknik panjat tebing buatan maupun batuan alam, ascending, descending, vertical rescue, dan penguasaan simpul tali.</p>
+            </div>
+
+            <div class="pilar-card-lux reveal">
+                <div class="pilar-top-glow"></div>
+                <div class="pilar-icon-frame" style="background: rgba(6,182,212,0.12); color:#06b6d4;">
+                    <i data-lucide="waves" style="width:28px;height:28px;"></i>
+                </div>
+                <h3>Divisi Arung Jeram (Rafting)</h3>
+                <p>Keahlian membaca arus sungai berarus deras, teknik mendayung perahu karet, keselamatan air (water rescue), dan kerja sama tim.</p>
             </div>
         </div>
     </section>
 
-    <!-- ARTIKEL KEGIATAN -->
-    <section class="section-wrap reveal">
-        <div class="section-header">
-            <div class="section-divider"></div>
-            <h2>Dokumentasi & Kegiatan Terbaru</h2>
-            <p>Catatan ekspedisi, berita kegiatan, dan publikasi resmi organisasi.</p>
+    <!-- DOKUMENTASI & ARTIKEL KEGIATAN TERBARU -->
+    <section class="section-shell" style="padding-top: 1rem;">
+        <div class="section-header reveal">
+            <span class="section-badge-center">
+                <i data-lucide="camera" style="width:13px;height:13px;"></i>
+                Warta & Publikasi
+            </span>
+            <h2>Dokumentasi & Ekspedisi Terbaru</h2>
+            <p>Liputan eksklusif mengenai catatan perjalanan, berita kegiatan resmi, dan edukasi kepecintaalaman dari para anggota.</p>
         </div>
+
         <div class="articles-grid">
             @forelse($articles as $art)
-                <a href="{{ route('public.article.show', \Illuminate\Support\Str::slug($art->title)) }}" class="article-card reveal">
-                    <div class="article-cover">
-                        <span class="article-type">{{ $art->type === 'materi' ? 'Materi' : 'Kegiatan' }}</span>
+                <a href="{{ route('public.article.show', \Illuminate\Support\Str::slug($art->title)) }}" class="article-card-lux reveal">
+                    <div class="article-cover-lux">
+                        <span class="article-tag">{{ $art->type === 'materi' ? 'Materi Edukasi' : 'Warta Ekspedisi' }}</span>
                         @if($art->attachment_path && in_array(strtolower(pathinfo($art->attachment_path, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp', 'gif']))
                             <img src="{{ '/storage/' . ltrim($art->attachment_path, '/') }}" alt="{{ $art->title }}">
                         @else
-                            <div style="height:100%;display:grid;place-items:center;color:rgba(255,255,255,.7);"><i data-lucide="mountain" style="width:38px;height:38px;"></i></div>
+                            <div style="height:100%;display:grid;place-items:center;color:rgba(255,255,255,.6);">
+                                <i data-lucide="mountain" style="width:48px;height:48px;"></i>
+                            </div>
                         @endif
                     </div>
-                    <div class="article-card-body">
+                    <div class="article-body-lux">
                         <h3>{{ $art->title }}</h3>
-                        <p>{{ \Illuminate\Support\Str::limit(strip_tags($art->body), 100) ?: 'Dokumentasi dan informasi kegiatan GPA.' }}</p>
-                        <div class="article-meta"><span>{{ $art->created_at->translatedFormat('d F Y') }}</span><span class="article-read">Baca <i data-lucide="arrow-up-right" style="width:13px;height:13px;vertical-align:-2px;"></i></span></div>
+                        <p>{{ \Illuminate\Support\Str::limit(strip_tags($art->body), 110) ?: 'Catatan dokumentasi dan informasi kegiatan terbaru dari GPA SMK Canda Bhirawa Pare.' }}</p>
+                        <div class="article-footer-lux">
+                            <span>
+                                <i data-lucide="calendar" style="width:13px;height:13px;display:inline;vertical-align:-2px;"></i>
+                                {{ $art->created_at->translatedFormat('d M Y') }}
+                            </span>
+                            <span class="article-read-btn">
+                                <span>Baca Selengkapnya</span>
+                                <i data-lucide="arrow-right" style="width:13px;height:13px;"></i>
+                            </span>
+                        </div>
                     </div>
                 </a>
             @empty
-                <div class="article-placeholder">
-                    <i data-lucide="newspaper" style="width:36px;height:36px;margin-bottom:.8rem;opacity:.3;"></i>
-                    <p style="font-weight:600;">Belum ada artikel kegiatan yang dipublikasikan.</p>
-                    <p style="font-size:.85rem;margin-top:.3rem;">Ikuti Instagram kami untuk update kegiatan terbaru.</p>
+                <div class="text-center py-5 text-body-secondary col-12">
+                    <i data-lucide="newspaper" style="width:36px;height:36px;opacity:0.3;margin-bottom:0.8rem;"></i>
+                    <p class="fw-semibold">Belum ada warta kegiatan yang dipublikasikan.</p>
                 </div>
             @endforelse
         </div>
     </section>
 
-    <!-- INSTAGRAM SECTION -->
-    <section class="ig-section reveal">
-        <div class="ig-inner">
-            <div class="ig-icon">
-                <i data-lucide="instagram" style="width:32px;height:32px;color:#fff;"></i>
+    <!-- INSTAGRAM SHOWCASE -->
+    <section class="section-shell" style="padding-top: 1rem;">
+        <div class="ig-showcase reveal">
+            <div class="ig-content-box">
+                <div class="ig-emblem">
+                    <svg viewBox="0 0 24 24" width="36" height="36" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg>
+                </div>
+                <h2>Terhubung di Media Sosial</h2>
+                <div class="ig-tag-handle">@gpa_smkcbpare</div>
+                <p class="ig-bio-text">
+                    Ikuti keseharian latihan fisik, perjalanan mendaki, agenda bakti sosial, dan keseruan persaudaraan kami melalui Instagram resmi.
+                </p>
+
+                <div class="ig-tags-container">
+                    <span class="ig-tag-chip">#OneStepForOneEarth</span>
+                    <span class="ig-tag-chip">#DIKSARGPA</span>
+                    <span class="ig-tag-chip">#FunCamp</span>
+                    <span class="ig-tag-chip">#RaftingKediri</span>
+                    <span class="ig-tag-chip">#SMKCBPare</span>
+                    <span class="ig-tag-chip">#PencintaAlam</span>
+                </div>
+
+                <a href="https://www.instagram.com/gpa_smkcbpare" target="_blank" rel="noopener" class="btn-ig-gradient">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg>
+                    <span>Ikuti @gpa_smkcbpare di Instagram</span>
+                </a>
             </div>
-            <h2>Ikuti Kami di Instagram</h2>
-            <div class="ig-handle">@gpa_smkcbpare</div>
-            <div class="ig-bio">💎 One Step For One Earth<br>📍 SMK Canda Bhirawa Pare Kediri<br>549 Followers • 240 Following</div>
-            <div class="ig-highlights">
-                <span class="ig-hl">Latihan Mingguan</span>
-                <span class="ig-hl">Kegiatan Bersama</span>
-                <span class="ig-hl">BUKBER 2026</span>
-                <span class="ig-hl">RAT 2025</span>
-                <span class="ig-hl">GPA Dolan</span>
-                <span class="ig-hl">Bakar-Bakar</span>
-                <span class="ig-hl">Fun Camp 2025</span>
-                <span class="ig-hl">DIKLAT SAR Ak-25</span>
-                <span class="ig-hl">GMP 2025</span>
-            </div>
-            <a href="https://www.instagram.com/gpa_smkcbpare" target="_blank" class="ig-btn">
-                <i data-lucide="instagram" style="width:18px;height:18px;"></i>
-                Follow @gpa_smkcbpare
-            </a>
         </div>
     </section>
 
-    <!-- CTA BERGABUNG -->
-    <section class="cta-section reveal">
-        <div class="cta-inner">
-            <h2>Siap Menjadi Bagian dari GPA?</h2>
-            <p>Bergabunglah bersama ratusan anggota Generasi Pencinta Alam SMK Canda Bhirawa Pare. Tempa dirimu menjadi pribadi tangguh, berkarakter, dan mencintai alam Indonesia.</p>
-            <div class="d-flex flex-wrap justify-content-center gap-2">
-                <a href="{{ route('public.candidates.create') }}" class="cta-btn">
-                    <i data-lucide="user-plus" style="width:18px;height:18px;"></i>
-                    Daftar Sekarang
-                </a>
-                <a href="{{ route('public.check-nia') }}" class="cta-btn" style="background:rgba(255,255,255,.14);box-shadow:none;">
-                    <i data-lucide="badge-check" style="width:18px;height:18px;"></i>
-                    Cek Status Keanggotaan
-                </a>
+    <!-- GRAND CTA BANNER -->
+    <section class="section-shell" style="padding-top: 1rem; padding-bottom: 6rem;">
+        <div class="cta-grand reveal">
+            <div class="cta-grand-inner">
+                <h2>Siap Bergabung dengan Keluarga GPA?</h2>
+                <p>
+                    Tempa fisik, asah mental kepemimpinan, dan ciptakan jejak petualangan berharga di alam Nusantara bersama ratusan rekan satu almamater.
+                </p>
+
+                <div class="cta-actions">
+                    <a href="{{ route('public.candidates.create') }}" class="btn-luxury-primary">
+                        <i data-lucide="user-plus" style="width:18px;height:18px;"></i>
+                        <span>Daftar Calon Anggota Sekarang</span>
+                    </a>
+                    <a href="{{ route('public.check-nia') }}" class="btn-luxury-glass">
+                        <i data-lucide="badge-check" style="width:18px;height:18px;"></i>
+                        <span>Cek Status Keanggotaan</span>
+                    </a>
+                </div>
             </div>
         </div>
     </section>
 
     <!-- FOOTER -->
-    <footer class="pub-footer">
-        <div class="footer-inner">
-            <div class="footer-brand">
-                <h3>GENERASI PENCINTA ALAM</h3>
-                <p>Ekstrakurikuler Pencinta Alam SMK Canda Bhirawa Pare. Membentuk generasi muda yang mencintai alam, berkarakter tangguh, dan berwawasan lingkungan. Didirikan dan dibina di bawah naungan SMK Canda Bhirawa Pare, Kabupaten Kediri.</p>
-                <p style="margin-top:.8rem;">
-                    <i data-lucide="map-pin" style="width:13px;height:13px;display:inline;vertical-align:-2px;"></i>
-                    Jl. Mayjen Mas Isman Tulungrejo, Kec. Pare, Kab. Kediri, Jawa Timur
-                </p>
-                <div class="footer-social">
-                    <a href="https://www.instagram.com/gpa_smkcbpare" target="_blank" title="Instagram">
-                        <i data-lucide="instagram" style="width:16px;height:16px;"></i>
-                    </a>
-                    <a href="https://smkcbpare.sch.id" target="_blank" title="Website Sekolah">
-                        <i data-lucide="globe" style="width:16px;height:16px;"></i>
-                    </a>
-                </div>
-            </div>
-            <div class="footer-col">
-                <h4>Menu</h4>
-                <a href="{{ route('home') }}">Beranda</a>
-                <a href="{{ route('public.check-nia') }}">Verifikasi NIA</a>
-                <a href="{{ route('public.articles') }}">Kegiatan & Artikel</a>
-                <a href="{{ route('login') }}">Login Anggota</a>
-            </div>
-            <div class="footer-col">
-                <h4>Kegiatan</h4>
-                <a href="{{ route('public.articles') }}?q=DIKSAR">DIKSAR</a>
-                <a href="{{ route('public.articles') }}?q=DIKLAT+SAR">DIKLAT SAR</a>
-                <a href="{{ route('public.articles') }}?q=Fun+Camp">Fun Camp</a>
-                <a href="{{ route('public.articles') }}?q=GMP">GMP</a>
-                <a href="{{ route('public.articles') }}?q=GPA+Dolan">GPA Dolan</a>
-            </div>
-            <div class="footer-col">
-                <h4>Kontak</h4>
-                <a href="https://www.instagram.com/gpa_smkcbpare" target="_blank">Instagram @gpa_smkcbpare</a>
-                <a href="https://smkcbpare.sch.id" target="_blank">smkcbpare.sch.id</a>
-                @if($settings->whatsappUrl())
-                    <a href="{{ $settings->whatsappUrl() }}" target="_blank" rel="noopener">WhatsApp Pengurus</a>
-                @else
-                    <a href="{{ route('public.check-nia') }}">Hubungi Pengurus</a>
-                @endif
-            </div>
-        </div>
-        <div class="footer-bottom">
-            &copy; {{ date('Y') }} Generasi Pencinta Alam (GPA) SMK Canda Bhirawa Pare. Hak Cipta Dilindungi.
-        </div>
-    </footer>
+    @include('public.partials.footer')
 
     <script>
         lucide.createIcons();
 
-        // Navbar scroll
-        const navbar = document.getElementById('pubNavbar');
-        window.addEventListener('scroll', () => {
-            navbar.classList.toggle('scrolled', window.scrollY > 50);
-        });
+        // 1. Dynamic Cursor Spotlight (Desktop)
+        const spotlight = document.getElementById('gpaSpotlight');
+        if (window.matchMedia('(pointer: fine)').matches && spotlight) {
+            window.addEventListener('mousemove', (e) => {
+                spotlight.style.setProperty('--x', e.clientX + 'px');
+                spotlight.style.setProperty('--y', e.clientY + 'px');
+            }, { passive: true });
+        }
 
-        // Reveal on scroll
+        // 2. Reveal Observer with Smooth Stagger
         const revealObs = new IntersectionObserver((entries) => {
             entries.forEach(e => {
-                if (e.isIntersecting) { e.target.classList.add('visible'); revealObs.unobserve(e.target); }
+                if (e.isIntersecting) {
+                    e.target.classList.add('visible');
+                    revealObs.unobserve(e.target);
+                }
             });
-        }, { threshold: 0.08 });
+        }, { threshold: 0.1 });
         document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
 
-        // Animated counter
-        function animateCounters() {
-            document.querySelectorAll('.stat-value[data-count]').forEach(el => {
+        // 3. Smooth Numeric Counter Animation
+        function runCounters() {
+            document.querySelectorAll('.stat-number[data-count]').forEach(el => {
                 const target = parseInt(el.dataset.count);
                 if (isNaN(target)) return;
                 let current = 0;
-                const inc = Math.max(1, Math.ceil(target / 50));
+                const duration = 1400; // ms
+                const steps = 45;
+                const increment = target / steps;
+                const interval = duration / steps;
+
                 const timer = setInterval(() => {
-                    current += inc;
-                    if (current >= target) { current = target; clearInterval(timer); }
-                    el.textContent = current;
-                }, 25);
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    el.textContent = Math.floor(current).toLocaleString('id-ID');
+                }, interval);
             });
         }
-        const statsObs = new IntersectionObserver((entries) => {
-            entries.forEach(e => {
-                if (e.isIntersecting) { animateCounters(); statsObs.unobserve(e.target); }
-            });
-        }, { threshold: 0.3 });
-        const ss = document.querySelector('.stats-section');
-        if (ss) statsObs.observe(ss);
+
+        const statsSection = document.querySelector('.stats-wrap');
+        if (statsSection) {
+            const statsObs = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) {
+                        runCounters();
+                        statsObs.unobserve(e.target);
+                    }
+                });
+            }, { threshold: 0.25 });
+            statsObs.observe(statsSection);
+        }
     </script>
 </body>
 </html>

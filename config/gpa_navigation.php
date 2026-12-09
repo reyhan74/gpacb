@@ -66,6 +66,7 @@ return [
     'calon' => [
         ['label' => 'Dashboard', 'icon' => 'layout-dashboard', 'url' => '/candidate/dashboard', 'match' => 'candidate/dashboard*'],
         ['label' => 'Profil Saya', 'icon' => 'user-pen', 'url' => '/candidate/profile', 'match' => 'candidate/profile*'],
+        ['label' => 'Data NIA', 'icon' => 'badge-check', 'url' => '/candidate/nia-form', 'match' => 'candidate/nia-form*'],
         ['section' => 'Kegiatan Calon'],
         ['label' => 'Kegiatan Mingguan', 'icon' => 'clipboard-pen-line', 'url' => '/candidate/weekly-log', 'match' => 'candidate/weekly-log*'],
         ['label' => 'Agenda Kegiatan', 'icon' => 'calendar-days', 'url' => '/candidate/agenda', 'match' => 'candidate/agenda*'],

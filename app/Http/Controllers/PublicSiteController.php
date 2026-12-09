@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Content;
+use App\Models\FeaturedActivity;
 use App\Models\Member;
 use App\Models\SiteSetting;
 use Illuminate\Http\Request;
@@ -14,10 +15,19 @@ class PublicSiteController extends Controller
     {
         $settings = SiteSetting::current();
         $articles = Content::where('approval_status', 'approved')->latest()->take(3)->get();
-        $totalAnggota = Member::where('tipe_anggota', 'anggota')->count();
-        $totalAngkatan = Member::whereNotNull('angkatan')->distinct('angkatan')->count('angkatan');
+        $featuredActivities = FeaturedActivity::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
+        $totalAnggota = Member::query()
+            ->where('tipe_anggota', 'anggota')
+            ->where('status_keanggotaan', 'Aktif')
+            ->count();
+        $totalAngkatan = Member::query()
+            ->where('tipe_anggota', 'anggota')
+            ->where('status_keanggotaan', 'Aktif')
+            ->whereNotNull('angkatan')
+            ->distinct('angkatan')
+            ->count('angkatan');
 
-        return view('public.home', compact('settings', 'articles', 'totalAnggota', 'totalAngkatan'));
+        return view('public.home', compact('settings', 'articles', 'featuredActivities', 'totalAnggota', 'totalAngkatan'));
     }
 
     public function checkNia(Request $request)

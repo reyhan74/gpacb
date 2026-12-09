@@ -7,15 +7,16 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'nia', 'password', 'role', 'must_change_password', 'is_documentation_admin'])]
+#[Fillable(['name', 'email', 'nia', 'password', 'role', 'must_change_password', 'is_documentation_admin', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
 
     public function member()
     {
@@ -24,7 +25,17 @@ class User extends Authenticatable
 
     public function isAnggota(): bool
     {
-        return $this->role === 'anggota';
+        return in_array($this->role, ['anggota', 'pembina', 'pelatih'], true);
+    }
+
+    public function isPembina(): bool
+    {
+        return $this->role === 'pembina';
+    }
+
+    public function isPelatih(): bool
+    {
+        return $this->role === 'pelatih';
     }
 
     public function isCalon(): bool
@@ -39,7 +50,7 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return in_array($this->role, ['superadmin', 'admin'], true);
+        return in_array($this->role, ['superadmin', 'admin', 'pembina', 'pelatih'], true);
     }
 
     public function isSuperadmin(): bool
@@ -58,6 +69,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_documentation_admin' => 'boolean',
+            'is_active' => 'boolean',
         ];
     }
 }

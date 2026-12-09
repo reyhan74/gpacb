@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Member;
+use App\Models\SiteSetting;
 use App\Services\KtaService;
 use App\Services\MemberService;
 use App\Services\ImageCompressionService;
@@ -15,19 +16,28 @@ class MemberAdminController extends Controller
 {
     public function index(Request $request)
     {
-        $search = trim((string) $request->input('search', ''));
-        $angkatan = $request->input('angkatan', '');
+        // Terima `search` sebagai nama field utama dan `q` sebagai alias agar
+        // pencarian tetap bekerja dari form lama maupun bookmark/filter eksternal.
+        $search = trim((string) ($request->input('search') ?? $request->input('q', '')));
+        $angkatan = (string) $request->input('angkatan', '');
 
-        $query = Member::query();
+        $query = Member::query()->with('user');
 
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('nama', 'like', "%{$search}%")
-                    ->orWhere('nia', 'like', "%{$search}%")
-                    ->orWhere('nis', 'like', "%{$search}%")
-                    ->orWhere('nama_lapangan', 'like', "%{$search}%")
-                    ->orWhere('ttl_raw', 'like', "%{$search}%")
-                    ->orWhere('no_hp', 'like', "%{$search}%");
+            $term = mb_strtolower($search, 'UTF-8');
+            $like = "%{$term}%";
+
+            $query->where(function ($q) use ($like) {
+                $q->whereRaw('LOWER(COALESCE(nama, \'\')) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(COALESCE(nia, \'\')) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(COALESCE(nis, \'\')) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(COALESCE(nama_lapangan, \'\')) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(COALESCE(ttl_raw, \'\')) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(COALESCE(no_hp, \'\')) LIKE ?', [$like])
+                    ->orWhereHas('user', function ($user) use ($like) {
+                        $user->whereRaw('LOWER(COALESCE(name, \'\')) LIKE ?', [$like])
+                            ->orWhereRaw('LOWER(COALESCE(email, \'\')) LIKE ?', [$like]);
+                    });
             });
         }
 
@@ -36,13 +46,18 @@ class MemberAdminController extends Controller
         }
 
         $members = $query->latest('id')->paginate(15)->withQueryString();
+        $memberStats = [
+            'active' => Member::query()->where('tipe_anggota', 'anggota')->where('status_keanggotaan', 'Aktif')->count(),
+            'pengurus' => Member::query()->whereIn('tipe_anggota', ['pembina', 'pelatih'])->where('status_keanggotaan', 'Aktif')->count(),
+            'alumni' => Member::query()->where('tipe_anggota', 'alumni')->count(),
+        ];
         $listAngkatan = Member::whereNotNull('angkatan')
             ->where('angkatan', '!=', '')
             ->distinct()
             ->orderBy('angkatan')
             ->pluck('angkatan');
 
-        return view('manage.members.index', compact('members', 'search', 'angkatan', 'listAngkatan'));
+        return view('manage.members.index', compact('members', 'search', 'angkatan', 'listAngkatan', 'memberStats'));
     }
 
     public function create()
@@ -119,6 +134,7 @@ class MemberAdminController extends Controller
             'no_hp' => ['nullable', 'string', 'max:25'],
             'alamat' => ['nullable', 'string', 'max:500'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'password' => ['nullable', 'string', 'min:4'],
         ]);
 
         $data['status_keanggotaan'] = $data['tipe_anggota'] === 'alumni' ? 'Alumni' : 'Aktif';
@@ -133,10 +149,24 @@ class MemberAdminController extends Controller
             $data['foto'] = ImageCompressionService::store($request->file('foto'), 'members/photos');
         }
 
-        $member->update($data);
+        $memberUpdate = collect($data)->except(['password'])->toArray();
+        $member->update($memberUpdate);
 
         if ($member->user) {
-            $member->user->update(['name' => $member->nama]);
+            $userRole = match($data['tipe_anggota']) {
+                'pembina' => 'pembina',
+                'pelatih' => 'pelatih',
+                default => 'anggota',
+            };
+            $userData = ['name' => $member->nama];
+            if (! $member->user->isSuperadmin()) {
+                $userData['role'] = $userRole;
+            }
+            if ($request->filled('password')) {
+                $userData['password'] = \Illuminate\Support\Facades\Hash::make($request->password);
+                $userData['must_change_password'] = false;
+            }
+            $member->user->update($userData);
         }
 
         return redirect()->route('manage.members.index')->with('success', 'Data anggota berhasil diperbarui.');
@@ -155,6 +185,50 @@ class MemberAdminController extends Controller
         $member->delete();
 
         return redirect()->route('manage.members.index')->with('success', 'Data anggota dan akun login berhasil dihapus.');
+    }
+
+    public function exportCsv(Request $request)
+    {
+        $search = trim((string) ($request->input('search') ?? $request->input('q', '')));
+        $angkatan = (string) $request->input('angkatan', '');
+        $query = Member::query()->with('user')->latest('id');
+
+        if ($search !== '') {
+            $term = mb_strtolower($search, 'UTF-8');
+            $like = "%{$term}%";
+            $query->where(function ($q) use ($like) {
+                $q->whereRaw("LOWER(COALESCE(nama, '')) LIKE ?", [$like])
+                    ->orWhereRaw("LOWER(COALESCE(nia, '')) LIKE ?", [$like])
+                    ->orWhereRaw("LOWER(COALESCE(nis, '')) LIKE ?", [$like])
+                    ->orWhereRaw("LOWER(COALESCE(nama_lapangan, '')) LIKE ?", [$like])
+                    ->orWhereRaw("LOWER(COALESCE(ttl_raw, '')) LIKE ?", [$like])
+                    ->orWhereRaw("LOWER(COALESCE(no_hp, '')) LIKE ?", [$like]);
+            });
+        }
+        if ($angkatan !== '') {
+            $query->where('angkatan', $angkatan);
+        }
+
+        $members = $query->get();
+        $stream = fopen('php://temp', 'w+');
+        fwrite($stream, "\\xEF\\xBB\\xBF");
+        fputcsv($stream, ['nia', 'nama', 'nama_lapangan', 'nis', 'ttl', 'alamat', 'no_hp', 'jenis_kelamin', 'agama', 'tipe_anggota', 'angkatan', 'status_keanggotaan']);
+        foreach ($members as $member) {
+            fputcsv($stream, [
+                $member->nia, $member->nama, $member->nama_lapangan, $member->nis,
+                $member->ttl_raw ?: trim(($member->tempat_lahir ?? '').', '.($member->tanggal_lahir?->format('d-m-Y') ?? '')),
+                $member->alamat, $member->no_hp, $member->jenis_kelamin, $member->agama,
+                $member->tipe_anggota, $member->angkatan, $member->status_keanggotaan,
+            ]);
+        }
+        rewind($stream);
+        $csv = stream_get_contents($stream);
+        fclose($stream);
+
+        return response($csv, 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="export-data-nia-'.now()->format('Ymd-His').'.csv"',
+        ]);
     }
 
     public function downloadImportTemplate()
@@ -212,7 +286,9 @@ class MemberAdminController extends Controller
             $photoUrl = '/storage/' . ltrim($member->foto, '/');
         }
 
-        return view('manage.members.kta-preview', compact('member', 'photoUrl'));
+        $siteSettings = SiteSetting::current();
+
+        return view('manage.members.kta-preview', compact('member', 'photoUrl', 'siteSettings'));
     }
 
     public function downloadKta(Member $member)

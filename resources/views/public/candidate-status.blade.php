@@ -6,7 +6,7 @@
         @if(session('status'))
             <div class="alert alert-success">{{ session('status') }}</div>
             @if(session('initial_login_code'))
-                <div class="alert alert-warning"><strong>Akun calon anggota dibuat.</strong><br>Login: <code>{{ session('initial_login_code') }}</code><br>Password awal: <code>{{ session('initial_login_password') }}</code><br><small>Wajib ganti password setelah login pertama.</small><br><a href="{{ route('login') }}" class="btn btn-dark btn-sm mt-2">Login Calon Anggota</a></div>
+                <div class="alert alert-warning"><strong>Akun calon anggota dibuat.</strong><br>Username Login: <code>{{ session('initial_login_code') }}</code><br>Password Login: <code>{{ session('initial_login_password') }}</code><br><small>Wajib ganti password setelah login pertama.</small><br><a href="{{ route('login') }}" class="btn btn-dark btn-sm mt-2">Login Calon Anggota</a></div>
             @endif
             @if($siteSettings->whatsapp_group_link)
                 <div class="text-center border rounded-3 p-3 mb-4"><p class="mb-2 fw-semibold">Bergabung ke Grup WhatsApp Calon Anggota</p><a href="{{ $siteSettings->whatsapp_group_link }}" target="_blank" rel="noopener" class="btn btn-success">Gabung Grup WhatsApp</a></div>

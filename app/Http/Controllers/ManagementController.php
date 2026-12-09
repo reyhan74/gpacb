@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Content;
+use App\Models\Member;
 use App\Models\User;
+use App\Models\WebLog;
 use Illuminate\View\View;
 
 class ManagementController extends Controller
@@ -13,6 +15,11 @@ class ManagementController extends Controller
         return view('manage.dashboard', [
             'newsCount' => Content::query()->where('type', 'berita')->count(),
             'materialCount' => Content::query()->where('type', 'materi')->count(),
+            'activeMemberCount' => Member::query()->where('tipe_anggota', 'anggota')->where('status_keanggotaan', 'Aktif')->count(),
+            'cohortCount' => Member::query()->where('tipe_anggota', 'anggota')->where('status_keanggotaan', 'Aktif')->whereNotNull('angkatan')->distinct('angkatan')->count('angkatan'),
+            'userCount' => User::query()->count(),
+            'recentLogs' => WebLog::query()->with('user:id,name,role')->latest()->limit(5)->get(),
+            'recentMembers' => Member::query()->latest('id')->limit(5)->get(),
         ]);
     }
 
@@ -34,7 +41,7 @@ class ManagementController extends Controller
         return $this->assignDocumentationAdmin($request);
     }
 
-    
+
     public function assignDocumentationAdmin(\Illuminate\Http\Request $request): \Illuminate\Http\RedirectResponse
     {
         abort_unless(auth()->user()->isSuperadmin(), 403);

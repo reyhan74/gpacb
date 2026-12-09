@@ -145,6 +145,39 @@
             transform: translateY(-1px);
         }
 
+        .password-wrap {
+            position: relative;
+            margin-bottom: 1.2rem;
+        }
+        .password-wrap .input-field {
+            margin-bottom: 0;
+            padding-right: 48px;
+        }
+        .btn-toggle-password {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            padding: 8px;
+            color: var(--muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: color 0.2s, background-color 0.2s;
+        }
+        .btn-toggle-password:hover {
+            color: var(--green);
+            background: rgba(22, 101, 52, 0.08);
+        }
+        [data-theme="dark"] .btn-toggle-password:hover {
+            color: #4ade80;
+            background: rgba(74, 222, 128, 0.1);
+        }
+
         .options-row {
             display: flex;
             justify-content: space-between;
@@ -186,6 +219,8 @@
             box-shadow: 0 8px 24px rgba(16,75,48,0.35);
         }
         .btn-submit:active { transform: scale(0.97) translateY(0); }
+        .btn-submit:disabled { cursor: not-allowed; opacity: 0.65; transform: none; box-shadow: none; }
+        .login-status { margin: -0.7rem 0 1.2rem; color: var(--orange); font-size: 0.8rem; font-weight: 700; }
 
         .footer-link {
             text-align: center;
@@ -219,8 +254,14 @@
             <label>Nomor NIA atau Email</label>
             <input name="email" type="text" value="{{ old('email') }}" placeholder="Contoh: GPA.XXIV.021" required autofocus class="input-field">
 
-            <label>Kata Sandi (Default: Nomor NIS)</label>
-            <input name="password" type="password" placeholder="Masukkan kata sandi" required class="input-field">
+            <label for="passwordInput">Kata Sandi (Default: Nomor NIS)</label>
+            <div class="password-wrap">
+                <input id="passwordInput" name="password" type="password" placeholder="Masukkan kata sandi" required class="input-field">
+                <button type="button" class="btn-toggle-password" id="togglePasswordBtn" aria-label="Lihat / Sembunyikan Kata Sandi" title="Lihat / Sembunyikan Kata Sandi">
+                    <i data-lucide="eye" id="eyeIcon" style="width: 20px; height: 20px;"></i>
+                    <i data-lucide="eye-off" id="eyeOffIcon" style="width: 20px; height: 20px; display: none;"></i>
+                </button>
+            </div>
 
             <div class="options-row">
                 <label class="remember-check">
@@ -229,9 +270,17 @@
                 <a href="{{ route('public.check-nia') }}" class="forgot-link">Lupa NIA?</a>
             </div>
 
-            <button type="submit" class="btn-submit">
+            @if (session('login_remaining_attempts') !== null)
+                <div class="login-status" role="status">
+                    Sisa percobaan sebelum jeda: {{ session('login_remaining_attempts') }} kali.
+                </div>
+            @endif
+            @if (session('login_lock_seconds'))
+                <div class="login-status" id="loginCountdown" data-seconds="{{ session('login_lock_seconds') }}" role="status"></div>
+            @endif
+            <button type="submit" class="btn-submit" id="loginSubmit" @disabled(session('login_lock_seconds'))>
                 <i data-lucide="log-in" style="width: 18px; height: 18px;"></i>
-                Masuk ke Portal
+                <span id="loginSubmitLabel">Masuk ke Portal</span>
             </button>
         </form>
 
@@ -240,6 +289,48 @@
         </div>
     </main>
 
-    <script>lucide.createIcons();</script>
+    <script>
+        lucide.createIcons();
+
+        // Toggle Show/Hide Password
+        const toggleBtn = document.getElementById('togglePasswordBtn');
+        const pwdInput = document.getElementById('passwordInput');
+        const eyeIcon = document.getElementById('eyeIcon');
+        const eyeOffIcon = document.getElementById('eyeOffIcon');
+
+        if (toggleBtn && pwdInput) {
+            toggleBtn.addEventListener('click', () => {
+                const isPassword = pwdInput.getAttribute('type') === 'password';
+                pwdInput.setAttribute('type', isPassword ? 'text' : 'password');
+
+                if (eyeIcon && eyeOffIcon) {
+                    eyeIcon.style.display = isPassword ? 'none' : 'block';
+                    eyeOffIcon.style.display = isPassword ? 'block' : 'none';
+                }
+            });
+        }
+
+        const countdown = document.getElementById('loginCountdown');
+        const submit = document.getElementById('loginSubmit');
+        const submitLabel = document.getElementById('loginSubmitLabel');
+        if (countdown && submit) {
+            let seconds = Number(countdown.dataset.seconds || 0);
+            const tick = () => {
+                if (seconds <= 0) {
+                    countdown.textContent = 'Waktu tunggu selesai. Silakan coba kembali.';
+                    submit.disabled = false;
+                    if (submitLabel) submitLabel.textContent = 'Masuk ke Portal';
+                    return;
+                }
+                const minutes = Math.floor(seconds / 60);
+                const remainder = String(seconds % 60).padStart(2, '0');
+                countdown.textContent = `Login dikunci. Coba lagi dalam ${minutes}:${remainder}`;
+                if (submitLabel) submitLabel.textContent = `Tunggu ${minutes}:${remainder}`;
+                seconds -= 1;
+                window.setTimeout(tick, 1000);
+            };
+            tick();
+        }
+    </script>
 </body>
 </html>

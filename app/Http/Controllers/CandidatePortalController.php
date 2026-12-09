@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CandidateWeeklyLog;
 use App\Models\CandidateWeeklyTopic;
+use App\Models\CandidateRegistration;
 use App\Models\SiteSetting;
 use App\Services\ImageCompressionService;
 use Illuminate\Http\RedirectResponse;
@@ -22,6 +23,28 @@ class CandidatePortalController extends Controller
         return view('candidate.dashboard', compact('candidate', 'logs', 'topics', 'settings'));
     }
 
+    public function niaForm(): View
+    {
+        $candidate = auth()->user()->candidateRegistration;
+        abort_unless($candidate && $candidate->status === 'nia_eligible' && ! $candidate->nia_issued_at, 404);
+
+        return view('candidate.nia-form', compact('candidate'));
+    }
+
+    public function updateNiaData(Request $request): RedirectResponse
+    {
+        $candidate = auth()->user()->candidateRegistration;
+        abort_unless($candidate && $candidate->status === 'nia_eligible' && ! $candidate->nia_issued_at, 404);
+
+        $data = $request->validate(CandidateRegistration::niaDataRules(! $candidate->foto));
+
+        if ($request->hasFile('foto')) {
+            $data['foto'] = ImageCompressionService::store($request->file('foto'), 'candidates/photos');
+        }
+        $candidate->update($data + ['nia_data_completed_at' => now()]);
+        return redirect()->route('candidate.dashboard')->with('success', 'Data NIA berhasil disimpan. Menunggu pemilihan dan persetujuan pengurus.');
+    }
+
     public function profile(): View
     {
         $candidate = auth()->user()->candidateRegistration;
@@ -35,6 +58,14 @@ class CandidatePortalController extends Controller
         abort_unless($candidate, 404);
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:255'],
+            'registration_code' => ['required', 'string', 'max:100', 'regex:/^GPA-CALON-[A-Z0-9]+$/', 'unique:candidate_registrations,registration_code,'.$candidate->id],
+            'nama_lapangan' => ['required', 'string', 'max:255'],
+            'nis' => ['required', 'string', 'max:100'],
+            'tempat_lahir' => ['required', 'string', 'max:100'],
+            'tanggal_lahir' => ['required', 'date'],
+            'jenis_kelamin' => ['required', 'in:Laki-Laki,Perempuan'],
+            'agama' => ['required', 'string', 'max:50'],
+            'alamat' => ['required', 'string', 'max:1000'],
             'no_hp' => ['required', 'string', 'max:30'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ]);
@@ -45,7 +76,10 @@ class CandidatePortalController extends Controller
             $data['foto'] = ImageCompressionService::store($request->file('foto'), 'candidates/photos');
         }
         $candidate->update($data);
-        $candidate->user?->update(['name' => $candidate->nama]);
+        $candidate->user?->update([
+            'name' => $candidate->nama,
+            'email' => strtolower($candidate->registration_code).'@calon.gpa.local',
+        ]);
         return back()->with('success', 'Profil calon anggota berhasil diperbarui.');
     }
 
