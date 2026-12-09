@@ -152,7 +152,29 @@
             display: none;
         }
         .kta-live-card.canva-bg-mode .kta-live-body {
+            background: transparent;
             padding-top: 26%;
+        }
+        .kta-live-card.canva-bg-mode .kta-live-photo,
+        .kta-live-card.canva-bg-mode .kta-live-info {
+            position: relative;
+            z-index: 2;
+        }
+        .canva-background-error {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            display: none;
+            place-items: center;
+            padding: 1rem;
+            text-align: center;
+            color: #991b1b;
+            background: #fee2e2;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .kta-live-card.canva-background-failed .canva-background-error {
+            display: grid;
         }
 
         .kta-live-header {
@@ -407,8 +429,9 @@
                          @endif
                     >
                         @if($settings->isCanvaMode() && $settings->getKtaBackgroundUrl())
-                            <img src="{{ $settings->getKtaBackgroundUrl() }}" alt="Background Canva" class="kta-live-canva-background" id="liveCanvaBackground">
+                            <img src="{{ $settings->getKtaBackgroundUrl() }}" alt="Background Canva" class="kta-live-canva-background" id="liveCanvaBackground" onerror="handleCanvaBackgroundError()" onload="handleCanvaBackgroundLoad()">
                         @endif
+                        <div class="canva-background-error" id="canvaBackgroundError">Background Canva gagal dimuat. Periksa file lalu upload ulang.</div>
                         {{-- HEADER --}}
                         <div class="kta-live-header" id="liveHeaderBand">
                             <img id="liveLogoLeft" src="{{ $settings->getKtaLogoLeftUrl() }}" alt="Logo Kiri" class="kta-live-logo-left">
@@ -535,10 +558,12 @@
                         <div class="canva-dropzone mb-4" id="canvaDropzone" onclick="document.getElementById('canvaBgInput').click()">
                             @if($settings->isCanvaMode() && $settings->getKtaBackgroundUrl())
                                 <div class="canva-preview-container" id="canvaPreviewContainer">
-                                    <button type="button" class="btn btn-sm btn-danger rounded-pill canva-remove-btn d-flex align-items-center gap-1" onclick="event.stopPropagation(); removeCanvaBg()">
-                                        <i data-lucide="x" style="width: 14px; height: 14px;"></i> Hapus
-                                    </button>
                                     <img src="{{ $settings->getKtaBackgroundUrl() }}" alt="Canva BG" id="canvaPreviewImg">
+                                    <div class="pt-2 text-end">
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill d-inline-flex align-items-center gap-1" onclick="event.stopPropagation(); removeCanvaBg()">
+                                            <i data-lucide="x" style="width: 14px; height: 14px;"></i> Hapus background
+                                        </button>
+                                    </div>
                                 </div>
                             @else
                                 <div id="canvaDropContent">
@@ -761,6 +786,14 @@
         let currentMode = '{{ old('kta_layout_mode', $settings->kta_layout_mode ?? 'standard') }}';
         const savedCanvaBackground = @json($settings->getKtaBackgroundUrl());
 
+        function handleCanvaBackgroundLoad() {
+            document.getElementById('cardContainer')?.classList.remove('canva-background-failed');
+        }
+
+        function handleCanvaBackgroundError() {
+            document.getElementById('cardContainer')?.classList.add('canva-background-failed');
+        }
+
         function applyCanvaBackground() {
             const card = document.getElementById('cardContainer');
             if (!card) return;
@@ -881,6 +914,8 @@
                 background.alt = 'Background Canva';
                 card.prepend(background);
             }
+            background.onload = handleCanvaBackgroundLoad;
+            background.onerror = handleCanvaBackgroundError;
             background.src = url;
             card.style.backgroundImage = 'none';
 

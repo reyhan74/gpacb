@@ -32,7 +32,8 @@
         }
         /* HEADER BAND — Dynamic Background */
         .card-container.canva-bg-mode .header-band,
-        .card-container.canva-bg-mode .watermark {
+        .card-container.canva-bg-mode .watermark,
+        .card-container.canva-bg-mode .sign-section {
             display: none;
         }
         .card-container.canva-bg-mode .photo-box,

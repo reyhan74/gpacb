@@ -62,7 +62,8 @@
 
         /* CANVA MODE: background penuh, hanya overlay data anggota */
         .kta-card.canva-bg-mode .kta-header,
-        .kta-card.canva-bg-mode .kta-watermark {
+        .kta-card.canva-bg-mode .kta-watermark,
+        .kta-card.canva-bg-mode .kta-sign-wrapper {
             display: none;
         }
         .kta-card.canva-bg-mode .kta-body {
