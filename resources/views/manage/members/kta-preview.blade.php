@@ -61,6 +61,15 @@
         }
 
         /* HEADER BAND */
+        .kta-card.canva-bg-mode .kta-header,
+        .kta-card.canva-bg-mode .kta-watermark {
+            display: none;
+        }
+        .kta-card.canva-bg-mode .kta-body {
+            background: transparent;
+            padding-top: 26%;
+        }
+
         .kta-card .kta-header {
             background: linear-gradient(110deg, {{ $siteSettings->getKtaHeaderBg() }} 0%, #e07a00 100%);
             flex: 0 0 24.5%;
@@ -312,7 +321,7 @@
         </div>
 
         <div class="kta-wrap py-2">
-            <div class="kta-card">
+            <div class="kta-card @if($siteSettings->isCanvaMode()) canva-bg-mode @endif" @if($siteSettings->isCanvaMode() && $siteSettings->getKtaBackgroundUrl()) style="background-image: url('{{ $siteSettings->getKtaBackgroundUrl() }}'); background-size: cover; background-position: center;" @endif>
                 {{-- 1. HEADER BAND PERSIS FISIK --}}
                 <div class="kta-header">
                     <img src="{{ $siteSettings->getKtaLogoLeftUrl() }}" alt="Logo SMK" class="kta-header-logo-left">

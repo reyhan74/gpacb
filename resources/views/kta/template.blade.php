@@ -31,6 +31,15 @@
             @endif
         }
         /* HEADER BAND — Dynamic Background */
+        .card-container.canva-bg-mode .header-band,
+        .card-container.canva-bg-mode .watermark {
+            display: none;
+        }
+        .card-container.canva-bg-mode .photo-box,
+        .card-container.canva-bg-mode .data-table,
+        .card-container.canva-bg-mode .sign-section {
+            z-index: 2;
+        }
         .header-band {
             background: linear-gradient(110deg, {{ $settings->getKtaHeaderBg() }} 0%, #e07a00 100%);
             height: 38pt;
@@ -204,7 +213,7 @@
     </style>
 </head>
 <body>
-    <div class="card-container">
+    <div class="card-container @if($settings->isCanvaMode() && ($canvaBgBase64 ?? null)) canva-bg-mode @endif">
         {{-- HEADER BAND --}}
         <div class="header-band">
             @if($logoSmkBase64)

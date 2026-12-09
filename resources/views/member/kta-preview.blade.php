@@ -60,6 +60,16 @@
             color: #000000;
         }
 
+        /* CANVA MODE: background penuh, hanya overlay data anggota */
+        .kta-card.canva-bg-mode .kta-header,
+        .kta-card.canva-bg-mode .kta-watermark {
+            display: none;
+        }
+        .kta-card.canva-bg-mode .kta-body {
+            background: transparent;
+            padding-top: 26%;
+        }
+
         /* HEADER BAND — Solid Bright Orange */
         .kta-card .kta-header {
             background: linear-gradient(110deg, {{ $siteSettings->getKtaHeaderBg() }} 0%, #e07a00 100%);
@@ -319,7 +329,7 @@
         </div>
 
         <div class="kta-wrap py-2">
-            <div class="kta-card" @if($siteSettings->isCanvaMode() && $siteSettings->getKtaBackgroundUrl()) style="background-image: url('{{ $siteSettings->getKtaBackgroundUrl() }}'); background-size: cover; background-position: center;" @endif>
+            <div class="kta-card @if($siteSettings->isCanvaMode()) canva-bg-mode @endif" @if($siteSettings->isCanvaMode() && $siteSettings->getKtaBackgroundUrl()) style="background-image: url('{{ $siteSettings->getKtaBackgroundUrl() }}'); background-size: cover; background-position: center;" @endif>
                 {{-- 1. HEADER BAND PERSIS FISIK --}}
                 @if(!$siteSettings->isCanvaMode())
                 <div class="kta-header">
