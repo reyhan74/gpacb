@@ -121,6 +121,35 @@
 
         <div class="col-12 col-lg-6">
             <div class="card bg-body luxury-card luxury-bento p-4 h-100 position-relative overflow-hidden">
+                <div class="position-absolute top-0 start-0 w-100" style="height: 3px; background: linear-gradient(90deg, #ef4444, #f97316);"></div>
+                <div class="d-flex gap-3.5 align-items-start">
+                    <span class="rounded-3 p-3 text-danger bg-danger-subtle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 54px; height: 54px;">
+                        <i data-lucide="upload-cloud" style="width: 28px; height: 28px;"></i>
+                    </span>
+                    <div class="flex-grow-1">
+                        <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-0.5 fw-bold mb-1.5" style="font-size: 0.7rem;">PEMULIHAN TERKENDALI</span>
+                        <h5 class="fw-bold text-body mb-1">Import Backup</h5>
+                        <p class="text-body-secondary small mb-3">Mengganti data dan asset aktif dengan arsip GPA tervalidasi. Sistem membuat backup pra-restore otomatis.</p>
+                        @if($errors->has('backup') || $errors->has('confirmation'))
+                            <div class="alert alert-danger small py-2">{{ $errors->first('backup') ?: $errors->first('confirmation') }}</div>
+                        @endif
+                        <form method="POST" action="{{ route('manage.backups.import') }}" enctype="multipart/form-data" onsubmit="return confirm('Data aktif akan diganti. Backup pra-restore dibuat otomatis. Lanjutkan?')">
+                            @csrf
+                            <div class="mb-2">
+                                <input class="form-control form-control-sm" type="file" name="backup" accept="application/zip,.zip" required>
+                            </div>
+                            <input class="form-control form-control-sm mb-2" type="text" name="confirmation" placeholder="Ketik PULIHKAN DATA" required>
+                            <button type="submit" class="btn btn-danger px-3 py-2 fw-bold d-inline-flex align-items-center gap-2 rounded-3">
+                                <i data-lucide="rotate-ccw" style="width: 17px; height: 17px;"></i><span>Validasi & Pulihkan</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="card bg-body luxury-card luxury-bento p-4 h-100 position-relative overflow-hidden">
                 <div class="position-absolute top-0 start-0 w-100" style="height: 3px; background: linear-gradient(90deg, #3b82f6, #06b6d4);"></div>
                 <div class="d-flex gap-3.5 align-items-start">
                     <span class="rounded-3 p-3 text-primary bg-primary-subtle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 54px; height: 54px;">

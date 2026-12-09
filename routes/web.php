@@ -153,6 +153,7 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/kta-customizer/reset', [KtaCustomizerController::class, 'reset'])->name('kta-customizer.reset');
         Route::get('/backups', [BackupController::class, 'index'])->middleware('role:superadmin')->name('backups.index');
         Route::post('/backups/export', [BackupController::class, 'export'])->middleware('role:superadmin')->name('backups.export');
+        Route::post('/backups/import', [BackupController::class, 'import'])->middleware('role:superadmin')->name('backups.import');
         Route::get('/backups/{filename}', [BackupController::class, 'download'])->where('filename', '[A-Za-z0-9._-]+')->middleware('role:superadmin')->name('backups.download');
     });
 });
