@@ -449,8 +449,14 @@
                         </div>
                     </div>
 
-                    <div class="text-center mt-3 text-body-secondary small" style="font-size: 0.72rem;">
-                        <i data-lucide="eye" style="width: 12px; height: 12px; display: inline;"></i> Kartu di atas merespons seketika saat Anda mengetik atau memilih warna di formulir sebelah kanan.
+                    <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mt-3">
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 d-inline-flex align-items-center gap-2" onclick="downloadKtaPng()">
+                            <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+                            Unduh PNG
+                        </button>
+                        <span class="text-body-secondary small" style="font-size: 0.72rem;">
+                            <i data-lucide="eye" style="width: 12px; height: 12px; display: inline;"></i> Preview merespons seketika.
+                        </span>
                     </div>
                 </div>
             </div>
@@ -719,7 +725,28 @@
     </div>
 
     <!-- LIVE CANVA JAVASCRIPT REAL-TIME ENGINE -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script>
+        async function downloadKtaPng() {
+            const card = document.getElementById('cardContainer');
+            if (!card || typeof html2canvas === 'undefined') {
+                alert('Fitur unduh PNG belum siap.');
+                return;
+            }
+
+            const canvas = await html2canvas(card, {
+                backgroundColor: null,
+                useCORS: true,
+                allowTaint: false,
+                scale: 2,
+                logging: false,
+            });
+            const link = document.createElement('a');
+            link.download = `kta-template-${currentMode === 'canva_bg' ? 'canva' : 'standard'}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
         let currentMode = '{{ old('kta_layout_mode', $settings->kta_layout_mode ?? 'standard') }}';
 
         function switchMode(mode) {
