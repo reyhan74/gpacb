@@ -140,7 +140,8 @@
             background-repeat: no-repeat;
         }
         .kta-live-card.canva-bg-mode .kta-live-header,
-        .kta-live-card.canva-bg-mode .kta-live-watermark {
+        .kta-live-card.canva-bg-mode .kta-live-watermark,
+        .kta-live-card.canva-bg-mode .kta-live-sign {
             display: none;
         }
         .kta-live-card.canva-bg-mode .kta-live-body {
@@ -748,6 +749,20 @@
         }
 
         let currentMode = '{{ old('kta_layout_mode', $settings->kta_layout_mode ?? 'standard') }}';
+        const savedCanvaBackground = @json($settings->getKtaBackgroundUrl());
+
+        function applyCanvaBackground() {
+            const card = document.getElementById('cardContainer');
+            if (!card) return;
+
+            const background = savedCanvaBackground || document.getElementById('canvaPreviewImg')?.src;
+            if (background) {
+                card.style.backgroundImage = `url("${background}")`;
+                card.style.backgroundSize = 'cover';
+                card.style.backgroundPosition = 'center';
+                card.style.backgroundRepeat = 'no-repeat';
+            }
+        }
 
         function switchMode(mode) {
             currentMode = mode;
@@ -773,8 +788,14 @@
                 ? 'Pengesahan & Overlay Data'
                 : '3. Pengesahan & Tanda Tangan Pembina';
 
+            if (mode === 'canva_bg') applyCanvaBackground();
+
             // Re-init Lucide icons
             if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        if (currentMode === 'canva_bg') {
+            applyCanvaBackground();
         }
 
         // STANDARD MODE FUNCTIONS
