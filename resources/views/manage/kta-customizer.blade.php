@@ -135,9 +135,16 @@
 
         /* CANVA BG MODE — full background image card */
         .kta-live-card.canva-bg-mode {
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
+            background: transparent;
+        }
+        .kta-live-canva-background {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            pointer-events: none;
         }
         .kta-live-card.canva-bg-mode .kta-live-header,
         .kta-live-card.canva-bg-mode .kta-live-watermark,
@@ -399,6 +406,9 @@
                              style="background-image: url('{{ $settings->getKtaBackgroundUrl() }}');"
                          @endif
                     >
+                        @if($settings->isCanvaMode() && $settings->getKtaBackgroundUrl())
+                            <img src="{{ $settings->getKtaBackgroundUrl() }}" alt="Background Canva" class="kta-live-canva-background" id="liveCanvaBackground">
+                        @endif
                         {{-- HEADER --}}
                         <div class="kta-live-header" id="liveHeaderBand">
                             <img id="liveLogoLeft" src="{{ $settings->getKtaLogoLeftUrl() }}" alt="Logo Kiri" class="kta-live-logo-left">
@@ -861,9 +871,18 @@
             container.classList.remove('d-none');
             if (dropContent) dropContent.style.display = 'none';
 
-            // Apply to live card
+            // Apply to live card as an explicit image layer
             const card = document.getElementById('cardContainer');
-            card.style.backgroundImage = `url('${url}')`;
+            let background = document.getElementById('liveCanvaBackground');
+            if (!background) {
+                background = document.createElement('img');
+                background.id = 'liveCanvaBackground';
+                background.className = 'kta-live-canva-background';
+                background.alt = 'Background Canva';
+                card.prepend(background);
+            }
+            background.src = url;
+            card.style.backgroundImage = 'none';
 
             // Reset remove flag
             document.getElementById('removeCanvaBgFlag').value = '0';
@@ -879,6 +898,8 @@
             input.value = '';
 
             // Remove from live card
+            const background = document.getElementById('liveCanvaBackground');
+            if (background) background.remove();
             document.getElementById('cardContainer').style.backgroundImage = '';
 
             // Set remove flag
