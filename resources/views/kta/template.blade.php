@@ -22,7 +22,7 @@
             width: 242.64pt;  /* 85.6mm */
             height: 152.99pt; /* 53.98mm */
             position: relative;
-            background: #ffffff;
+            background: #b8b8b8;
             overflow: hidden;
             @if($settings->isCanvaMode() && ($canvaBgBase64 ?? null))
                 background-image: url('{{ $canvaBgBase64 }}');
@@ -32,7 +32,7 @@
         }
         /* HEADER BAND — Dynamic Background */
         .header-band {
-            background-color: {{ $settings->getKtaHeaderBg() }};
+            background: linear-gradient(110deg, {{ $settings->getKtaHeaderBg() }} 0%, #e07a00 100%);
             height: 38pt;
             padding: 0px;
             color: #000000;

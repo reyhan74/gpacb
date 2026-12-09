@@ -62,7 +62,7 @@
 
         /* HEADER BAND */
         .kta-card .kta-header {
-            background: {{ $siteSettings->getKtaHeaderBg() }};
+            background: linear-gradient(110deg, {{ $siteSettings->getKtaHeaderBg() }} 0%, #e07a00 100%);
             flex: 0 0 24.5%;
             display: flex;
             align-items: center;
@@ -141,7 +141,7 @@
             min-height: 0;
             position: relative;
             z-index: 2;
-            background: transparent;
+            background: #b8b8b8;
         }
 
         /* PAS FOTO 3x4 */
