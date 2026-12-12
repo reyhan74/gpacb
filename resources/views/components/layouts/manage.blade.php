@@ -780,9 +780,11 @@
             ? [
                 ['Dashboard', 'Kenali ringkasan status pendaftaran dan tahapan PAB Anda.'],
                 ['Profil Saya', 'Periksa biodata, NIS lima digit, alamat, nomor WhatsApp, dan foto.'],
-                ['Agenda Diklat', 'Lihat jadwal Diklat Ruang dan Diklat SAR.'],
-                ['Pematerian Mingguan', 'Isi resume kegiatan atau materi yang tersedia.'],
-                ['Tahapan Seleksi', 'Pantau progres sampai penerbitan NIA.'],
+                ['Data NIA', 'Lengkapi data untuk penerbitan NIA dan KTA bila Anda sudah memenuhi syarat.'],
+                ['Kegiatan Mingguan', 'Isi resume kegiatan atau materi yang tersedia.'],
+                ['Agenda Kegiatan', 'Lihat jadwal Diklat Ruang dan Diklat SAR.'],
+                ['Ganti Kata Sandi', 'Gunakan kata sandi baru yang aman untuk akun Anda.'],
+                ['Logout', 'Panduan selesai. Keluar dari akun untuk mengakhiri sesi dengan aman.'],
             ]
             : [
                 ['Dashboard', 'Kenali ringkasan layanan mandiri keanggotaan Anda.'],

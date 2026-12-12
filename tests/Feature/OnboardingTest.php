@@ -35,17 +35,29 @@ class OnboardingTest extends TestCase
         $this->assertSame(1, $user->fresh()->onboarding_step);
     }
 
-    public function test_final_step_marks_onboarding_complete(): void
+    public function test_candidate_third_step_redirects_to_nia_data(): void
     {
-        $user = $this->candidateUser(['onboarding_step' => 4]);
+        $user = $this->candidateUser(['onboarding_step' => 1]);
 
         $this->actingAs($user)
             ->post(route('onboarding.next'))
-            ->assertRedirect(route('candidate.dashboard'));
+            ->assertRedirect(route('candidate.nia-form'));
+
+        $this->assertSame(2, $user->fresh()->onboarding_step);
+    }
+
+    public function test_candidate_final_step_marks_onboarding_complete_and_logs_out(): void
+    {
+        $user = $this->candidateUser(['onboarding_step' => 6]);
+
+        $this->actingAs($user)
+            ->post(route('onboarding.next'))
+            ->assertRedirect(route('login'));
 
         $user->refresh();
         $this->assertNotNull($user->onboarding_completed_at);
         $this->assertNull($user->onboarding_step);
+        $this->assertGuest();
     }
 
     public function test_admin_cannot_advance_member_onboarding(): void
