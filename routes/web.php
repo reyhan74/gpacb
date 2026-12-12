@@ -12,6 +12,7 @@ use App\Http\Controllers\KtaCustomizerController;
 use App\Http\Controllers\ManagementController;
 use App\Http\Controllers\MemberAdminController;
 use App\Http\Controllers\MemberPortalController;
+use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PublicSiteController;
 use App\Http\Controllers\SiteSettingsController;
 use App\Http\Controllers\WebLogController;
@@ -48,6 +49,7 @@ Route::middleware('guest')->group(function (): void {
 // --- AREA LOGIN (AUTH) ---
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
+    Route::post('/onboarding/complete', [OnboardingController::class, 'complete'])->name('onboarding.complete');
 
     // Portal Khusus Calon Anggota
     Route::prefix('candidate')->name('candidate.')->middleware('role:calon')->group(function (): void {

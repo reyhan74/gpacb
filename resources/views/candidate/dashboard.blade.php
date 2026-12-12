@@ -448,4 +448,28 @@
             }
         });
     </script>
+
+    @if(! auth()->user()->onboarding_completed_at)
+        <div class="modal fade" id="candidateOnboardingModal" tabindex="-1" aria-labelledby="candidateOnboardingTitle" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="modal-header border-0 text-white p-4" style="background: linear-gradient(135deg, #064e3b, #047857);">
+                        <div><div class="small text-white-50 fw-bold text-uppercase">Panduan Awal</div><h4 class="modal-title fw-bold mb-0" id="candidateOnboardingTitle">Selamat datang, Calon Anggota</h4></div>
+                        <i data-lucide="compass" style="width:32px;height:32px"></i>
+                    </div>
+                    <div class="modal-body p-4 p-md-5">
+                        <p class="text-body-secondary mb-4">Ikuti menu berikut untuk menyelesaikan rangkaian penerimaan anggota baru.</p>
+                        <div class="row g-3">
+                            <div class="col-md-6"><div class="border rounded-4 p-3 h-100"><i data-lucide="user-pen" class="text-success mb-2"></i><div class="fw-bold">Profil Saya</div><small class="text-body-secondary">Pastikan biodata, NIS lima digit, alamat, nomor WA, dan foto sudah benar.</small></div></div>
+                            <div class="col-md-6"><div class="border rounded-4 p-3 h-100"><i data-lucide="calendar" class="text-primary mb-2"></i><div class="fw-bold">Agenda Diklat</div><small class="text-body-secondary">Lihat jadwal Diklat Ruang dan Diklat SAR.</small></div></div>
+                            <div class="col-md-6"><div class="border rounded-4 p-3 h-100"><i data-lucide="notebook-pen" class="text-warning mb-2"></i><div class="fw-bold">Pematerian Mingguan</div><small class="text-body-secondary">Isi resume atau aktivitas sesuai materi yang tersedia.</small></div></div>
+                            <div class="col-md-6"><div class="border rounded-4 p-3 h-100"><i data-lucide="list-checks" class="text-danger mb-2"></i><div class="fw-bold">Tahapan Seleksi</div><small class="text-body-secondary">Pantau status pematerian, diklat, hingga penerbitan NIA.</small></div></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 p-4 pt-0"><form method="POST" action="{{ route('onboarding.complete') }}" class="w-100">@csrf<button class="btn btn-success w-100 py-2.5 fw-bold">Saya mengerti, mulai <i data-lucide="arrow-right" style="width:16px;height:16px"></i></button></form></div>
+                </div>
+            </div>
+        </div>
+        <script>document.addEventListener('DOMContentLoaded', function () { new bootstrap.Modal(document.getElementById('candidateOnboardingModal')).show(); });</script>
+    @endif
 </x-layouts.manage>
