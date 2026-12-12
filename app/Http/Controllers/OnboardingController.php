@@ -7,14 +7,24 @@ use Illuminate\Http\Request;
 
 class OnboardingController extends Controller
 {
-    public function complete(Request $request): RedirectResponse
+    public function next(Request $request): RedirectResponse
     {
         $user = $request->user();
-
         abort_unless($user->isCalon() || $user->isAnggota(), 403);
 
-        $user->update(['onboarding_completed_at' => now()]);
+        $step = (int) ($user->onboarding_step ?? 0);
+        $routes = $user->isCalon()
+            ? ['candidate.profile', 'candidate.agenda', 'candidate.weekly-log', 'candidate.dashboard']
+            : ['member.kta.preview', 'member.profile', 'member.contents.index', 'member.password.change'];
 
-        return redirect()->route($user->isCalon() ? 'candidate.dashboard' : 'member.dashboard');
+        if ($step >= count($routes)) {
+            $user->update(['onboarding_step' => null, 'onboarding_completed_at' => now()]);
+
+            return redirect()->route($user->isCalon() ? 'candidate.dashboard' : 'member.dashboard');
+        }
+
+        $user->update(['onboarding_step' => $step + 1]);
+
+        return redirect()->route($routes[$step]);
     }
 }

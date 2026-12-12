@@ -13,69 +13,72 @@ class OnboardingTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_candidate_can_complete_onboarding_once(): void
+    public function test_candidate_next_step_redirects_to_profile_and_persists_progress(): void
     {
-        $user = User::create([
-            'name' => 'Calon Baru',
-            'email' => 'calon@example.test',
-            'password' => Hash::make('secret'),
-            'role' => 'calon',
-        ]);
-        CandidateRegistration::create([
-            'user_id' => $user->id,
-            'nama' => 'Calon Baru',
-            'registration_code' => 'GPA-CALON-TEST',
-            'nis' => '12345',
-            'no_hp' => '081234567890',
-            'jenis_kelamin' => 'Laki-Laki',
-            'agama' => 'Islam',
-            'angkatan' => 'Belum Ditentukan',
-        ]);
+        $user = $this->candidateUser();
 
         $this->actingAs($user)
-            ->post(route('onboarding.complete'))
+            ->post(route('onboarding.next'))
+            ->assertRedirect(route('candidate.profile'));
+
+        $this->assertSame(1, $user->fresh()->onboarding_step);
+    }
+
+    public function test_member_next_step_redirects_to_kta_and_persists_progress(): void
+    {
+        $user = $this->memberUser();
+
+        $this->actingAs($user)
+            ->post(route('onboarding.next'))
+            ->assertRedirect(route('member.kta.preview'));
+
+        $this->assertSame(1, $user->fresh()->onboarding_step);
+    }
+
+    public function test_final_step_marks_onboarding_complete(): void
+    {
+        $user = $this->candidateUser(['onboarding_step' => 4]);
+
+        $this->actingAs($user)
+            ->post(route('onboarding.next'))
             ->assertRedirect(route('candidate.dashboard'));
 
-        $this->assertNotNull($user->fresh()->onboarding_completed_at);
+        $user->refresh();
+        $this->assertNotNull($user->onboarding_completed_at);
+        $this->assertNull($user->onboarding_step);
     }
 
-    public function test_member_can_complete_onboarding_once(): void
-    {
-        $user = User::create([
-            'name' => 'Anggota Baru',
-            'email' => 'anggota@example.test',
-            'nia' => 'GPA.TEST.001',
-            'password' => Hash::make('secret'),
-            'role' => 'anggota',
-        ]);
-        Member::create([
-            'user_id' => $user->id,
-            'nia' => 'GPA.TEST.001',
-            'nama' => 'Anggota Baru',
-            'nis' => '12346',
-            'jenis_kelamin' => 'Laki-Laki',
-            'agama' => 'Islam',
-            'angkatan' => 'TEST',
-        ]);
-
-        $this->actingAs($user)
-            ->post(route('onboarding.complete'))
-            ->assertRedirect(route('member.dashboard'));
-
-        $this->assertNotNull($user->fresh()->onboarding_completed_at);
-    }
-
-    public function test_admin_cannot_complete_member_onboarding(): void
+    public function test_admin_cannot_advance_member_onboarding(): void
     {
         $admin = User::create([
-            'name' => 'Admin',
-            'email' => 'admin@example.test',
-            'password' => Hash::make('secret'),
-            'role' => 'admin',
+            'name' => 'Admin', 'email' => 'admin@example.test', 'password' => Hash::make('secret'), 'role' => 'admin',
         ]);
 
-        $this->actingAs($admin)
-            ->post(route('onboarding.complete'))
-            ->assertForbidden();
+        $this->actingAs($admin)->post(route('onboarding.next'))->assertForbidden();
+    }
+
+    private function candidateUser(array $overrides = []): User
+    {
+        $user = User::create(array_merge([
+            'name' => 'Calon Baru', 'email' => 'calon@example.test', 'password' => Hash::make('secret'), 'role' => 'calon',
+        ], $overrides));
+        CandidateRegistration::create([
+            'user_id' => $user->id, 'nama' => 'Calon Baru', 'registration_code' => 'GPA-CALON-TEST', 'nis' => '12345',
+            'no_hp' => '081234567890', 'jenis_kelamin' => 'Laki-Laki', 'agama' => 'Islam', 'angkatan' => 'Belum Ditentukan',
+        ]);
+        return $user;
+    }
+
+    private function memberUser(array $overrides = []): User
+    {
+        $user = User::create(array_merge([
+            'name' => 'Anggota Baru', 'email' => 'anggota@example.test', 'nia' => 'GPA.TEST.001',
+            'password' => Hash::make('secret'), 'role' => 'anggota',
+        ], $overrides));
+        Member::create([
+            'user_id' => $user->id, 'nia' => 'GPA.TEST.001', 'nama' => 'Anggota Baru', 'nis' => '12346',
+            'jenis_kelamin' => 'Laki-Laki', 'agama' => 'Islam', 'angkatan' => 'TEST',
+        ]);
+        return $user;
     }
 }

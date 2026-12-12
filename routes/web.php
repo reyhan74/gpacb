@@ -49,7 +49,7 @@ Route::middleware('guest')->group(function (): void {
 // --- AREA LOGIN (AUTH) ---
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
-    Route::post('/onboarding/complete', [OnboardingController::class, 'complete'])->name('onboarding.complete');
+    Route::post('/onboarding/next', [OnboardingController::class, 'next'])->name('onboarding.next');
 
     // Portal Khusus Calon Anggota
     Route::prefix('candidate')->name('candidate.')->middleware('role:calon')->group(function (): void {

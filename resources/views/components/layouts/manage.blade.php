@@ -774,6 +774,43 @@
         </div>
     </div>
 
+    @php
+        $onboardingUser = auth()->user();
+        $onboardingSteps = $onboardingUser?->isCalon()
+            ? [
+                ['Dashboard', 'Kenali ringkasan status pendaftaran dan tahapan PAB Anda.'],
+                ['Profil Saya', 'Periksa biodata, NIS lima digit, alamat, nomor WhatsApp, dan foto.'],
+                ['Agenda Diklat', 'Lihat jadwal Diklat Ruang dan Diklat SAR.'],
+                ['Pematerian Mingguan', 'Isi resume kegiatan atau materi yang tersedia.'],
+                ['Tahapan Seleksi', 'Pantau progres sampai penerbitan NIA.'],
+            ]
+            : [
+                ['Dashboard', 'Kenali ringkasan layanan mandiri keanggotaan Anda.'],
+                ['KTA Digital', 'Lihat, pratinjau, dan unduh kartu tanda anggota resmi.'],
+                ['Profil', 'Perbarui nomor kontak, alamat, dan pas foto.'],
+                ['Kegiatan & Artikel', 'Buat atau kelola tulisan kegiatan anggota.'],
+                ['Keamanan Akun', 'Gunakan kata sandi yang aman untuk menjaga akun.'],
+            ];
+        $onboardingStep = (int) ($onboardingUser?->onboarding_step ?? 0);
+    @endphp
+    @if($onboardingUser && ! $onboardingUser->onboarding_completed_at && ($onboardingUser->isCalon() || $onboardingUser->isAnggota()) && isset($onboardingSteps[$onboardingStep]))
+        <div class="position-fixed bottom-0 end-0 p-3 p-md-4" style="z-index: 1060; max-width: 430px; width: 100%;">
+            <div class="card border-success shadow-lg rounded-4 overflow-hidden">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-start gap-3">
+                        <span class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center flex-shrink-0 fw-bold" style="width: 38px; height: 38px;">{{ $onboardingStep + 1 }}</span>
+                        <div class="flex-grow-1">
+                            <div class="small text-success fw-bold text-uppercase mb-1">Panduan Awal · {{ $onboardingStep + 1 }}/{{ count($onboardingSteps) }}</div>
+                            <h6 class="fw-bold mb-1">{{ $onboardingSteps[$onboardingStep][0] }}</h6>
+                            <p class="small text-body-secondary mb-3">{{ $onboardingSteps[$onboardingStep][1] }}</p>
+                            <form method="POST" action="{{ route('onboarding.next') }}">@csrf<button type="submit" class="btn btn-success w-100 fw-bold">{{ $onboardingStep + 1 === count($onboardingSteps) ? 'Selesai panduan' : 'Berikutnya' }} <i data-lucide="arrow-right" style="width:16px;height:16px"></i></button></form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <!-- Vendor Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 

@@ -292,30 +292,4 @@
         </div>
     </div>
 
-    @if(! $user->onboarding_completed_at)
-        <div class="modal fade" id="memberOnboardingModal" tabindex="-1" aria-labelledby="memberOnboardingTitle" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-            <div class="modal-dialog modal-dialog-centered modal-lg">
-                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-                    <div class="modal-header border-0 text-white p-4" style="background: linear-gradient(135deg, #065f46, #047857);">
-                        <div>
-                            <div class="small text-white-50 fw-bold text-uppercase">Panduan Awal</div>
-                            <h4 class="modal-title fw-bold mb-0" id="memberOnboardingTitle">Selamat datang di Portal Anggota</h4>
-                        </div>
-                        <i data-lucide="map" style="width: 32px; height: 32px;"></i>
-                    </div>
-                    <div class="modal-body p-4 p-md-5">
-                        <p class="text-body-secondary mb-4">Kenali menu utama berikut agar data dan layanan keanggotaan Anda selalu terbarui.</p>
-                        <div class="row g-3">
-                            <div class="col-md-6"><div class="border rounded-4 p-3 h-100"><i data-lucide="id-card" class="text-success mb-2"></i><div class="fw-bold">KTA Digital</div><small class="text-body-secondary">Lihat, pratinjau, dan unduh KTA resmi.</small></div></div>
-                            <div class="col-md-6"><div class="border rounded-4 p-3 h-100"><i data-lucide="user-pen" class="text-primary mb-2"></i><div class="fw-bold">Profil</div><small class="text-body-secondary">Perbarui nomor kontak, alamat, dan pas foto.</small></div></div>
-                            <div class="col-md-6"><div class="border rounded-4 p-3 h-100"><i data-lucide="notebook-pen" class="text-warning mb-2"></i><div class="fw-bold">Kegiatan & Artikel</div><small class="text-body-secondary">Buat dan kelola tulisan kegiatan anggota.</small></div></div>
-                            <div class="col-md-6"><div class="border rounded-4 p-3 h-100"><i data-lucide="key-round" class="text-danger mb-2"></i><div class="fw-bold">Keamanan Akun</div><small class="text-body-secondary">Gunakan menu Ganti Kata Sandi untuk menjaga akun.</small></div></div>
-                        </div>
-                    </div>
-                    <div class="modal-footer border-0 p-4 pt-0"><form method="POST" action="{{ route('onboarding.complete') }}" class="w-100">@csrf<button class="btn btn-success w-100 py-2.5 fw-bold">Mulai menggunakan portal <i data-lucide="arrow-right" style="width:16px;height:16px"></i></button></form></div>
-                </div>
-            </div>
-        </div>
-        <script>document.addEventListener('DOMContentLoaded', function () { new bootstrap.Modal(document.getElementById('memberOnboardingModal')).show(); });</script>
-    @endif
 </x-layouts.manage>
