@@ -100,7 +100,9 @@
                     @endif
                 </div>
 
-                @php($dataGaps = $candidate->niaDataGaps())
+                @php
+                    $dataGaps = $candidate->niaDataGaps();
+                @endphp
                 @if($dataGaps !== [] || auth()->user()?->isSuperadmin() || auth()->user()?->role === 'admin')
                     <div class="alert {{ $dataGaps !== [] ? 'alert-warning' : 'alert-info' }} border-0 rounded-3 p-3 mb-3" style="background: {{ $dataGaps !== [] ? 'rgba(245,158,11,.13)' : 'rgba(13,202,240,.12)' }};">
                         <div class="d-flex align-items-start gap-2">
