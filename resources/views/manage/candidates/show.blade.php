@@ -100,6 +100,33 @@
                     @endif
                 </div>
 
+                @php($dataGaps = $candidate->niaDataGaps())
+                @if($dataGaps !== [] || auth()->user()?->isSuperadmin() || auth()->user()?->role === 'admin')
+                    <div class="alert {{ $dataGaps !== [] ? 'alert-warning' : 'alert-info' }} border-0 rounded-3 p-3 mb-3" style="background: {{ $dataGaps !== [] ? 'rgba(245,158,11,.13)' : 'rgba(13,202,240,.12)' }};">
+                        <div class="d-flex align-items-start gap-2">
+                            <i data-lucide="triangle-alert" class="text-warning" style="width:18px;height:18px;flex-shrink:0;margin-top:2px"></i>
+                            <div class="small">
+                                <strong class="d-block text-body mb-1">{{ $dataGaps !== [] ? 'Data perlu dilengkapi' : 'Kirim koreksi data custom' }}</strong>
+                                @if($dataGaps !== [])
+                                    <ul class="mb-2 ps-3 text-body-secondary">
+                                        @foreach($dataGaps as $gap)<li>{{ $gap }}</li>@endforeach
+                                    </ul>
+                                @endif
+                                @if(auth()->user()?->isSuperadmin() || auth()->user()?->role === 'admin')
+                                    <form method="POST" action="{{ route('manage.candidates.send-data-notification', $candidate) }}" onsubmit="return confirm('Kirim notifikasi WhatsApp ke calon anggota?')">
+                                        @csrf
+                                        <label class="form-label fw-semibold text-body mb-1">Catatan tambahan (opsional)</label>
+                                        <textarea name="custom_note" class="form-control form-control-sm mb-2" rows="2" maxlength="1000" placeholder="Contoh: Alamat belum lengkap, tulis RT/RW dan desa.">{{ old('custom_note') }}</textarea>
+                                        <button type="submit" class="btn btn-warning btn-sm fw-bold d-inline-flex align-items-center gap-1">
+                                            <i data-lucide="send" style="width:14px;height:14px"></i> Kirim Notifikasi WhatsApp
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
                 <!-- Rejection Section -->
                 @if($candidate->status !== 'rejected' && $candidate->status !== 'member')
                     <div class="mt-2 pt-3 border-top">

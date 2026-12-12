@@ -62,6 +62,31 @@ class NotificationService
         }
     }
 
+    public function candidateDataCorrectionRequired(CandidateRegistration $candidate, string $customNote = ''): void
+    {
+        $settings = SiteSetting::current();
+        $gaps = $candidate->niaDataGaps();
+        if ($gaps === [] && blank($customNote)) {
+            throw new \RuntimeException('Data calon sudah lengkap; notifikasi koreksi tidak diperlukan.');
+        }
+        if (! $settings->whatsapp_notifications_enabled || blank($settings->getWhatsappApiTokenForConfig())) {
+            throw new \RuntimeException('Gateway WhatsApp belum aktif atau token belum diatur.');
+        }
+        if (blank($candidate->no_hp)) {
+            throw new \RuntimeException('Nomor WhatsApp calon belum tersedia.');
+        }
+
+        $details = collect($gaps)->map(fn (string $gap) => '- '.$gap)->all();
+        if (filled($customNote)) {
+            $details[] = '- Catatan admin: '.$customNote;
+        }
+        $message = "Halo {$candidate->nama}, data pendaftaran GPA perlu dilengkapi/diperbaiki:\n\n".
+            implode("\n", $details).
+            "\n\nNIS dari sekolah wajib tepat 5 digit angka. Silakan lengkapi melalui portal calon anggota: ".url('/login');
+
+        $this->sendWhatsapp($candidate->no_hp, $message, $settings);
+    }
+
     public function candidateRegistered(CandidateRegistration $candidate): void
     {
         $settings = SiteSetting::current();

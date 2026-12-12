@@ -160,7 +160,7 @@ class CandidateRegistrationController extends Controller
         abort_unless($candidate && $candidate->status === 'nia_eligible' && ! $candidate->nia_issued_at, 404);
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:255'], 'nama_lapangan' => ['required', 'string', 'max:255'],
-            'nis' => ['required', 'string', 'max:30'], 'tempat_lahir' => ['required', 'string', 'max:255'],
+            'nis' => ['required', 'digits:5'], 'tempat_lahir' => ['required', 'string', 'max:255'],
             'tanggal_lahir' => ['required', 'date'], 'jenis_kelamin' => ['required', 'in:Laki-Laki,Perempuan'],
             'agama' => ['required', 'string', 'max:30'], 'alamat' => ['required', 'string', 'max:1000'],
             'no_hp' => ['required', 'string', 'max:30'], 'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp'],

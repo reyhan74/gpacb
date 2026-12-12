@@ -23,7 +23,7 @@ class CandidateRegistration extends Model
         return [
             'nama' => ['required', 'string', 'max:255'],
             'nama_lapangan' => ['required', 'string', 'max:255'],
-            'nis' => ['required', 'string', 'max:100'],
+            'nis' => ['required', 'digits:5'],
             'tempat_lahir' => ['required', 'string', 'max:100'],
             'tanggal_lahir' => ['required', 'date'],
             'jenis_kelamin' => ['required', 'in:Laki-Laki,Perempuan'],
@@ -84,16 +84,39 @@ class CandidateRegistration extends Model
         return $this->belongsTo(User::class, 'nia_selected_by');
     }
 
+    public function hasValidSchoolNis(): bool
+    {
+        return (bool) preg_match('/\A\d{5}\z/', trim((string) $this->nis));
+    }
+
+    public function niaDataGaps(): array
+    {
+        $fields = [
+            'nama' => 'Nama lengkap',
+            'nama_lapangan' => 'Nama lapangan',
+            'tempat_lahir' => 'Tempat lahir',
+            'tanggal_lahir' => 'Tanggal lahir',
+            'jenis_kelamin' => 'Jenis kelamin',
+            'agama' => 'Agama',
+            'alamat' => 'Alamat',
+            'no_hp' => 'Nomor WhatsApp',
+            'foto' => 'Foto',
+        ];
+        $gaps = [];
+        if (! $this->hasValidSchoolNis()) {
+            $gaps[] = 'NIS sekolah harus tepat 5 digit angka';
+        }
+        foreach ($fields as $field => $label) {
+            if (blank($this->{$field})) {
+                $gaps[] = $label;
+            }
+        }
+
+        return $gaps;
+    }
+
     public function hasCompleteNiaData(): bool
     {
-        return filled($this->nama)
-            && filled($this->nama_lapangan)
-            && filled($this->nis)
-            && filled($this->tempat_lahir)
-            && filled($this->tanggal_lahir)
-            && filled($this->jenis_kelamin)
-            && filled($this->agama)
-            && filled($this->alamat)
-            && filled($this->no_hp);
+        return $this->niaDataGaps() === [];
     }
 }

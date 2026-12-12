@@ -60,7 +60,7 @@ class CandidatePortalController extends Controller
             'nama' => ['required', 'string', 'max:255'],
             'registration_code' => ['required', 'string', 'max:100', 'regex:/^GPA-CALON-[A-Z0-9]+$/', 'unique:candidate_registrations,registration_code,'.$candidate->id],
             'nama_lapangan' => ['required', 'string', 'max:255'],
-            'nis' => ['required', 'string', 'max:100'],
+            'nis' => ['required', 'digits:5'],
             'tempat_lahir' => ['required', 'string', 'max:100'],
             'tanggal_lahir' => ['required', 'date'],
             'jenis_kelamin' => ['required', 'in:Laki-Laki,Perempuan'],

@@ -86,6 +86,25 @@ class CandidateAdminController extends Controller
         return back()->with('success', 'Tahapan calon berhasil diperbarui.');
     }
 
+    public function sendDataNotification(Request $request, CandidateRegistration $candidate)
+    {
+        abort_unless(auth()->user()?->isSuperadmin() || auth()->user()?->role === 'admin', 403);
+        $data = $request->validate(['custom_note' => ['nullable', 'string', 'max:1000']]);
+        $customNote = trim((string) ($data['custom_note'] ?? ''));
+        if ($candidate->hasCompleteNiaData() && $customNote === '') {
+            return back()->withErrors(['candidate' => 'Data calon sudah lengkap; isi catatan bila ingin mengirim koreksi lain.']);
+        }
+
+        try {
+            app(NotificationService::class)->candidateDataCorrectionRequired($candidate, $customNote);
+        } catch (\Throwable $exception) {
+            report($exception);
+            return back()->withErrors(['candidate' => 'WhatsApp gagal dikirim: '.$exception->getMessage()]);
+        }
+
+        return redirect()->route('manage.candidates.show', $candidate)->with('success', 'Notifikasi kelengkapan data berhasil dikirim melalui WhatsApp.');
+    }
+
     public function reject(Request $request, CandidateRegistration $candidate)
     {
         $data = $request->validate(['rejection_reason' => ['required', 'string', 'max:2000']]);

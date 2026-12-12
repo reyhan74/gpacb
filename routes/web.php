@@ -87,6 +87,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/candidates', [CandidateAdminController::class, 'index'])->name('candidates.index');
         Route::get('/candidates/{candidate}', [CandidateAdminController::class, 'show'])->name('candidates.show');
         Route::patch('/candidates/{candidate}/stage', [CandidateAdminController::class, 'stage'])->name('candidates.stage');
+        Route::post('/candidates/{candidate}/send-data-notification', [CandidateAdminController::class, 'sendDataNotification'])->middleware('role:superadmin,admin')->name('candidates.send-data-notification');
         Route::patch('/candidates/{candidate}/reject', [CandidateAdminController::class, 'reject'])->name('candidates.reject');
         Route::patch('/candidates/{candidate}/issue-nia', [CandidateAdminController::class, 'issueNia'])->name('candidates.issue-nia');
         Route::patch('/candidates/{candidate}/nia-selection', [CandidateAdminController::class, 'niaSelection'])->middleware('role:superadmin,admin,documentation')->name('candidates.nia-selection');

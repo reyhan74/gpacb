@@ -51,7 +51,7 @@ class CandidateProgressionAndNiaTest extends TestCase
         Storage::fake('public');
 
         $response = $this->post(route('public.candidates.nia-store'), [
-            'nama' => 'Pendaftar Langsung', 'nama_lapangan' => 'Rimba', 'nis' => 'NIS-DIRECT-001',
+            'nama' => 'Pendaftar Langsung', 'nama_lapangan' => 'Rimba', 'nis' => '12345',
             'tempat_lahir' => 'Kediri', 'tanggal_lahir' => '2005-02-03', 'jenis_kelamin' => 'Laki-Laki',
             'agama' => 'Islam', 'alamat' => 'Alamat lengkap', 'no_hp' => '08123456789',
             'foto' => UploadedFile::fake()->image('foto.jpg'),
@@ -60,7 +60,7 @@ class CandidateProgressionAndNiaTest extends TestCase
             ->assertSessionHas('initial_login_code')
             ->assertSessionHas('initial_login_password');
 
-        $candidate = CandidateRegistration::query()->where('nis', 'NIS-DIRECT-001')->first();
+        $candidate = CandidateRegistration::query()->where('nis', '12345')->first();
         $this->assertNotNull($candidate);
         $this->assertSame('nia_eligible', $candidate->status);
         $this->assertNotNull($candidate->user_id);
@@ -114,7 +114,7 @@ class CandidateProgressionAndNiaTest extends TestCase
             'registration_code' => 'GPA-CALON-NEW',
             'nama' => 'Nama Baru',
             'nama_lapangan' => 'Rimba Baru',
-            'nis' => 'NIS-NEW',
+            'nis' => '12346',
             'tempat_lahir' => 'Kediri',
             'tanggal_lahir' => '2005-02-03',
             'jenis_kelamin' => 'Laki-Laki',
@@ -146,7 +146,7 @@ class CandidateProgressionAndNiaTest extends TestCase
         $candidate = $this->candidate(['user_id' => $user->id, 'status' => 'nia_eligible']);
 
         $this->actingAs($user)->patch(route('candidate.nia-data'), [
-            'nama' => 'Nama NIA', 'nama_lapangan' => 'Rimba', 'nis' => 'NIS-002',
+            'nama' => 'Nama NIA', 'nama_lapangan' => 'Rimba', 'nis' => '12347',
             'tempat_lahir' => 'Kediri', 'tanggal_lahir' => '2005-02-03', 'jenis_kelamin' => 'Laki-Laki',
             'agama' => 'Islam', 'alamat' => 'Alamat lengkap', 'no_hp' => '08123456789',
             'foto' => UploadedFile::fake()->image('foto.jpg'),
@@ -155,7 +155,7 @@ class CandidateProgressionAndNiaTest extends TestCase
         $candidate->refresh();
         $this->assertSame(1, CandidateRegistration::count());
         $this->assertSame('Nama NIA', $candidate->nama);
-        $this->assertSame('NIS-002', $candidate->nis);
+        $this->assertSame('12347', $candidate->nis);
         $this->assertNotNull($candidate->nia_data_completed_at);
     }
 
@@ -173,7 +173,7 @@ class CandidateProgressionAndNiaTest extends TestCase
         $candidate = $this->candidate(['user_id' => $user->id, 'status' => 'nia_eligible', 'foto' => null]);
 
         $this->actingAs($user)->patch(route('candidate.nia-data'), [
-            'nama' => 'Nama NIA', 'nama_lapangan' => 'Rimba', 'nis' => 'NIS-003',
+            'nama' => 'Nama NIA', 'nama_lapangan' => 'Rimba', 'nis' => '12348',
             'tempat_lahir' => 'Kediri', 'tanggal_lahir' => '2005-02-03', 'jenis_kelamin' => 'Laki-Laki',
             'agama' => 'Islam', 'alamat' => 'Alamat lengkap', 'no_hp' => '08123456789',
         ])->assertSessionHasErrors('foto');
@@ -188,7 +188,7 @@ class CandidateProgressionAndNiaTest extends TestCase
         $candidate = $this->candidate(['user_id' => $user->id, 'status' => 'nia_eligible', 'foto' => 'candidates/existing.jpg']);
 
         $this->actingAs($user)->patch(route('candidate.nia-data'), [
-            'nama' => 'Nama NIA', 'nama_lapangan' => 'Rimba', 'nis' => 'NIS-004',
+            'nama' => 'Nama NIA', 'nama_lapangan' => 'Rimba', 'nis' => '12349',
             'tempat_lahir' => 'Kediri', 'tanggal_lahir' => '2005-02-03', 'jenis_kelamin' => 'Laki-Laki',
             'agama' => 'Islam', 'alamat' => 'Alamat lengkap', 'no_hp' => '08123456789',
         ])->assertRedirect(route('candidate.dashboard'));
@@ -295,7 +295,7 @@ class CandidateProgressionAndNiaTest extends TestCase
 
         $this->actingAs($admin)->patch(route('manage.candidates.nia-selection', $candidate), ['selected' => true]);
         $this->actingAs($admin)->patch(route('manage.candidates.nia-data', $candidate), [
-            'nama' => 'Nama Lengkap', 'nama_lapangan' => 'Nama Lapangan', 'nis' => 'NUPTK-2',
+            'nama' => 'Nama Lengkap', 'nama_lapangan' => 'Nama Lapangan', 'nis' => '12350',
             'tempat_lahir' => 'Kediri', 'tanggal_lahir' => '2005-02-03', 'jenis_kelamin' => 'Laki-Laki',
             'agama' => 'Islam', 'alamat' => 'Alamat lengkap', 'no_hp' => '08123456789', 'angkatan' => 'XXVII',
             'foto' => UploadedFile::fake()->image('foto.jpg'),
@@ -317,7 +317,7 @@ class CandidateProgressionAndNiaTest extends TestCase
             ->assertForbidden();
 
         $this->actingAs($superadmin)->patch(route('manage.candidates.nia-data', $candidate), [
-            'nama' => 'Nama Lengkap', 'nama_lapangan' => 'Nama Lapangan', 'nis' => 'NUPTK-1',
+            'nama' => 'Nama Lengkap', 'nama_lapangan' => 'Nama Lapangan', 'nis' => '12351',
             'tempat_lahir' => 'Kediri', 'tanggal_lahir' => '2005-02-03', 'jenis_kelamin' => 'Laki-Laki',
             'agama' => 'Islam', 'alamat' => 'Alamat lengkap', 'no_hp' => '08123456789', 'angkatan' => 'XXVII',
             'foto' => UploadedFile::fake()->image('foto.jpg'),
@@ -326,6 +326,6 @@ class CandidateProgressionAndNiaTest extends TestCase
         $this->actingAs($superadmin)->patch(route('manage.candidates.approve-nia', $candidate))->assertRedirect();
 
         $this->assertSame('member', $candidate->fresh()->status);
-        $this->assertDatabaseHas('members', ['nama' => 'NAMA LENGKAP', 'nis' => 'NUPTK-1']);
+        $this->assertDatabaseHas('members', ['nama' => 'NAMA LENGKAP', 'nis' => '12351']);
     }
 }
