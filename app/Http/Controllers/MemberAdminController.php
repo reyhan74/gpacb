@@ -11,6 +11,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class MemberAdminController extends Controller
 {
@@ -210,25 +214,36 @@ class MemberAdminController extends Controller
             $query->where('angkatan', $angkatan);
         }
 
-        $members = $query->get();
-        $stream = fopen('php://temp', 'w+');
-        fwrite($stream, "\\xEF\\xBB\\xBF");
-        fputcsv($stream, ['nia', 'nama', 'nama_lapangan', 'nis', 'ttl', 'alamat', 'no_hp', 'jenis_kelamin', 'agama', 'tipe_anggota', 'angkatan', 'status_keanggotaan']);
-        foreach ($members as $member) {
-            fputcsv($stream, [
-                $member->nia, $member->nama, $member->nama_lapangan, $member->nis,
-                $member->ttl_raw ?: trim(($member->tempat_lahir ?? '').', '.($member->tanggal_lahir?->format('d-m-Y') ?? '')),
-                $member->alamat, $member->no_hp, $member->jenis_kelamin, $member->agama,
-                $member->tipe_anggota, $member->angkatan, $member->status_keanggotaan,
-            ]);
-        }
-        rewind($stream);
-        $csv = stream_get_contents($stream);
-        fclose($stream);
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Data Anggota');
+        $headers = ['NIA', 'Nama', 'Nama Lapangan', 'NIS', 'TTL', 'Alamat', 'No. HP', 'Jenis Kelamin', 'Agama', 'Tipe Anggota', 'Angkatan', 'Status Keanggotaan'];
+        $sheet->fromArray($headers, null, 'A1');
+        $sheet->getStyle('A1:L1')->getFont()->setBold(true)->getColor()->setARGB('FFFFFFFF');
+        $sheet->getStyle('A1:L1')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FF047857');
+        $sheet->freezePane('A2');
+        $sheet->setAutoFilter('A1:L1');
 
-        return response($csv, 200, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="export-data-nia-'.now()->format('Ymd-His').'.csv"',
+        $row = 2;
+        foreach ($query->cursor() as $member) {
+            $sheet->fromArray([
+                $member->nia, $member->nama, $member->nama_lapangan, null,
+                $member->ttl_raw ?: trim(($member->tempat_lahir ?? '').', '.($member->tanggal_lahir?->format('d-m-Y') ?? '')),
+                $member->alamat, null, $member->jenis_kelamin, $member->agama,
+                $member->tipe_anggota, $member->angkatan, $member->status_keanggotaan,
+            ], null, 'A'.$row);
+            $sheet->setCellValueExplicit('D'.$row, (string) $member->nis, DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit('G'.$row, (string) $member->no_hp, DataType::TYPE_STRING);
+            $row++;
+        }
+        foreach (['A' => 20, 'B' => 30, 'C' => 22, 'D' => 16, 'E' => 25, 'F' => 40, 'G' => 18, 'H' => 18, 'I' => 14, 'J' => 18, 'K' => 14, 'L' => 22] as $column => $width) {
+            $sheet->getColumnDimension($column)->setWidth($width);
+        }
+
+        return response()->streamDownload(function () use ($spreadsheet): void {
+            (new Xlsx($spreadsheet))->save('php://output');
+        }, 'export-data-anggota-gpa.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ]);
     }
 

@@ -109,6 +109,23 @@ class MemberFeaturesTest extends TestCase
         $response->assertSee('Data Anggota');
     }
 
+    public function test_admin_can_export_members_as_xlsx_with_separate_columns(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin Export', 'email' => 'admin-export@gpa.local',
+            'password' => Hash::make('secret'), 'role' => 'admin',
+        ]);
+        Member::create([
+            'nia' => 'GPA.TEST.010', 'nama' => 'Nama Export', 'nama_lapangan' => 'Rimba', 'nis' => '12345',
+            'jenis_kelamin' => 'Laki-Laki', 'agama' => 'Islam', 'angkatan' => 'TEST',
+        ]);
+
+        $this->actingAs($admin)->get(route('manage.members.export-csv'))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            ->assertHeader('content-disposition', 'attachment; filename=export-data-anggota-gpa.xlsx');
+    }
+
     public function test_superadmin_can_download_member_import_template(): void
     {
         $admin = User::create([
