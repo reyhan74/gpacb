@@ -112,6 +112,14 @@ class CandidateRegistrationController extends Controller
             'foto.required' => 'Foto wajib diunggah.',
         ]);
 
+        $conflicts = CandidateRegistration::niaIdentityConflicts($data['nama'], $data['no_hp']);
+        if ($conflicts['nama'] || $conflicts['no_hp']) {
+            $errors = [];
+            if ($conflicts['nama']) $errors['nama'] = 'Nama lengkap sudah terdaftar pada data calon lain.';
+            if ($conflicts['no_hp']) $errors['no_hp'] = 'Nomor WhatsApp sudah terdaftar pada data calon lain.';
+            return back()->withErrors($errors)->withInput();
+        }
+
         if ($request->hasFile('foto')) {
             $data['foto'] = $request->file('foto')->store('candidates', 'public');
         }
@@ -165,6 +173,13 @@ class CandidateRegistrationController extends Controller
             'agama' => ['required', 'string', 'max:30'], 'alamat' => ['required', 'string', 'max:1000'],
             'no_hp' => ['required', 'string', 'max:30'], 'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp'],
         ]);
+        $conflicts = CandidateRegistration::niaIdentityConflicts($data['nama'], $data['no_hp'], $candidate->id);
+        if ($conflicts['nama'] || $conflicts['no_hp']) {
+            $errors = [];
+            if ($conflicts['nama']) $errors['nama'] = 'Nama lengkap sudah terdaftar pada data calon lain.';
+            if ($conflicts['no_hp']) $errors['no_hp'] = 'Nomor WhatsApp sudah terdaftar pada data calon lain.';
+            return back()->withErrors($errors)->withInput();
+        }
         if ($request->hasFile('foto')) $data['foto'] = $request->file('foto')->store('candidates', 'public');
         elseif (! $candidate->foto) return back()->withErrors(['foto' => 'Foto wajib diunggah.'])->withInput();
         $candidate->update($data + ['nia_data_completed_at' => now()]);

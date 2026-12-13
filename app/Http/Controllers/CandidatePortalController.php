@@ -37,6 +37,13 @@ class CandidatePortalController extends Controller
         abort_unless($candidate && $candidate->status === 'nia_eligible' && ! $candidate->nia_issued_at, 404);
 
         $data = $request->validate(CandidateRegistration::niaDataRules(! $candidate->foto));
+        $conflicts = CandidateRegistration::niaIdentityConflicts($data['nama'], $data['no_hp'], $candidate->id);
+        if ($conflicts['nama'] || $conflicts['no_hp']) {
+            $errors = [];
+            if ($conflicts['nama']) $errors['nama'] = 'Nama lengkap sudah terdaftar pada data calon lain.';
+            if ($conflicts['no_hp']) $errors['no_hp'] = 'Nomor WhatsApp sudah terdaftar pada data calon lain.';
+            return back()->withErrors($errors)->withInput();
+        }
 
         if ($request->hasFile('foto')) {
             $data['foto'] = ImageCompressionService::store($request->file('foto'), 'candidates/photos');

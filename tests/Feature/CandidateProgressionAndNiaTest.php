@@ -159,6 +159,33 @@ class CandidateProgressionAndNiaTest extends TestCase
         $this->assertNotNull($candidate->nia_data_completed_at);
     }
 
+    public function test_nia_form_blocks_duplicate_name_or_phone_without_saving(): void
+    {
+        Storage::fake('public');
+        $user = $this->user('calon');
+        $candidate = $this->candidate(['user_id' => $user->id, 'status' => 'nia_eligible', 'nama' => 'Nama Awal', 'no_hp' => '081111111111']);
+        $this->candidate(['registration_code' => 'REG-EXISTING-001', 'nama' => 'Nama Sudah Ada', 'no_hp' => '082222222222']);
+
+        $this->actingAs($user)->patch(route('candidate.nia-data'), [
+            'nama' => 'Nama Sudah Ada', 'nama_lapangan' => 'Rimba', 'nis' => '12347',
+            'tempat_lahir' => 'Kediri', 'tanggal_lahir' => '2005-02-03', 'jenis_kelamin' => 'Laki-Laki',
+            'agama' => 'Islam', 'alamat' => 'Alamat lengkap', 'no_hp' => '081111111111',
+            'foto' => UploadedFile::fake()->image('foto.jpg'),
+        ])->assertSessionHasErrors('nama');
+
+        $this->actingAs($user)->patch(route('candidate.nia-data'), [
+            'nama' => 'Nama Berbeda', 'nama_lapangan' => 'Rimba', 'nis' => '12347',
+            'tempat_lahir' => 'Kediri', 'tanggal_lahir' => '2005-02-03', 'jenis_kelamin' => 'Laki-Laki',
+            'agama' => 'Islam', 'alamat' => 'Alamat lengkap', 'no_hp' => '6282222222222',
+            'foto' => UploadedFile::fake()->image('foto.jpg'),
+        ])->assertSessionHasErrors('no_hp');
+
+        $candidate->refresh();
+        $this->assertSame('Nama Awal', $candidate->nama);
+        $this->assertSame('081111111111', $candidate->no_hp);
+        $this->assertNull($candidate->nia_data_completed_at);
+    }
+
     public function test_ineligible_candidate_cannot_open_direct_nia_form(): void
     {
         $user = $this->user('calon');

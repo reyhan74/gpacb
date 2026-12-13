@@ -84,6 +84,31 @@ class CandidateRegistration extends Model
         return $this->belongsTo(User::class, 'nia_selected_by');
     }
 
+    public static function niaIdentityConflicts(string $name, string $phone, ?int $ignoreCandidateId = null): array
+    {
+        $normalizedName = mb_strtolower(trim($name), 'UTF-8');
+        $normalizedPhone = self::normalizePhone($phone);
+        $matches = static::query()
+            ->when($ignoreCandidateId, fn ($query) => $query->whereKeyNot($ignoreCandidateId))
+            ->get(['id', 'nama', 'no_hp']);
+
+        return [
+            'nama' => $matches->contains(fn (self $candidate): bool => mb_strtolower(trim((string) $candidate->nama), 'UTF-8') === $normalizedName),
+            'no_hp' => $matches->contains(fn (self $candidate): bool => self::normalizePhone((string) $candidate->no_hp) === $normalizedPhone),
+        ];
+    }
+
+    public static function normalizePhone(string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', $phone) ?? '';
+
+        if (str_starts_with($digits, '0')) {
+            return '62'.substr($digits, 1);
+        }
+
+        return str_starts_with($digits, '62') ? $digits : '62'.$digits;
+    }
+
     public function hasValidSchoolNis(): bool
     {
         return (bool) preg_match('/\A\d{5}\z/', trim((string) $this->nis));
