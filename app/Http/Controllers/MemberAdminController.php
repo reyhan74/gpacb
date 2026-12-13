@@ -228,7 +228,9 @@ class MemberAdminController extends Controller
         foreach ($query->cursor() as $member) {
             $sheet->fromArray([
                 $member->nia, $member->nama, $member->nama_lapangan, null,
-                $member->ttl_raw ?: trim(($member->tempat_lahir ?? '').', '.($member->tanggal_lahir?->format('d-m-Y') ?? '')),
+                $member->tempat_lahir && $member->tanggal_lahir
+                    ? $member->tempat_lahir.', '.$member->tanggal_lahir->locale('id')->translatedFormat('d F Y')
+                    : $member->ttl_raw,
                 $member->alamat, null, $member->jenis_kelamin, $member->agama,
                 $member->tipe_anggota, $member->angkatan, $member->status_keanggotaan,
             ], null, 'A'.$row);

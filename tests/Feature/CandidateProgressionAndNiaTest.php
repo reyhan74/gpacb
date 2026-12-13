@@ -328,7 +328,11 @@ class CandidateProgressionAndNiaTest extends TestCase
             'foto' => UploadedFile::fake()->image('foto.jpg'),
         ])->assertRedirect();
         $this->actingAs($superadmin)->patch(route('manage.candidates.approve-nia', $candidate))->assertRedirect();
-        $this->assertSame('member', $candidate->fresh()->status);
+        $candidate->refresh();
+        $member = $candidate->approvedMember()->firstOrFail();
+        $this->assertSame('member', $candidate->status);
+        $this->assertSame($candidate->foto, $member->foto);
+        $this->assertSame('Kediri, 03 Februari 2005', $member->ttl_raw);
     }
 
     public function test_sar_completion_shows_nia_form_and_issue_requires_complete_data(): void

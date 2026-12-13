@@ -268,7 +268,7 @@
                                 </span>
                             </td>
                             <td>
-                                <div class="small text-body">{{ $m->ttl_raw ?: ($m->tempat_lahir . ', ' . ($m->tanggal_lahir ? $m->tanggal_lahir->format('d/m/Y') : '-')) }}</div>
+                                <div class="small text-body">{{ $m->tempat_lahir ? $m->tempat_lahir . ', ' : '' }}{{ $m->tanggal_lahir ? $m->tanggal_lahir->locale('id')->translatedFormat('d F Y') : ($m->ttl_raw ?: '-') }}</div>
                                 @if($m->no_hp)
                                     @php($waNum = preg_replace('/[^0-9]/', '', $m->no_hp))
                                     @php($waNum = str_starts_with($waNum, '0') ? '62' . substr($waNum, 1) : $waNum)

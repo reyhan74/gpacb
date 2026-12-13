@@ -69,6 +69,10 @@ class MemberService
             }
             $user->save();
 
+            $ttlRaw = $tempatLahir && $tanggalLahir
+                ? $tempatLahir.', '.self::formatIndonesianDate($tanggalLahir)
+                : $ttlRaw;
+
             // Simpan Data Anggota
             $member = Member::updateOrCreate(
                 ['nia' => $nia],
@@ -88,6 +92,7 @@ class MemberService
                     'tanggal_purna' => $row['tanggal_purna'] ?? null,
                     'no_hp' => $noHp,
                     'alamat' => $alamat,
+                    'foto' => $row['foto'] ?? null,
                     'pembina_nama' => 'RICKY HIDAYAT, S.Pd',
                     'pembina_jabatan' => 'Pembina GPA SMK CB',
                     'tanggal_pengesahan' => now(),
@@ -96,6 +101,11 @@ class MemberService
 
             return $member;
         });
+    }
+
+    private static function formatIndonesianDate(\Carbon\CarbonInterface $date): string
+    {
+        return $date->locale('id')->translatedFormat('d F Y');
     }
 
     private static function parseIndonesianDate(string $dateStr): ?\Carbon\Carbon
