@@ -20,6 +20,7 @@ class MemberAdminController extends Controller
         // pencarian tetap bekerja dari form lama maupun bookmark/filter eksternal.
         $search = trim((string) ($request->input('search') ?? $request->input('q', '')));
         $angkatan = (string) $request->input('angkatan', '');
+        $perPage = in_array((int) $request->input('per_page', 15), [10, 15, 25, 50, 100], true) ? (int) $request->input('per_page', 15) : 15;
 
         $query = Member::query()->with('user');
 
@@ -45,7 +46,7 @@ class MemberAdminController extends Controller
             $query->where('angkatan', $angkatan);
         }
 
-        $members = $query->latest('id')->paginate(15)->withQueryString();
+        $members = $query->latest('id')->paginate($perPage)->withQueryString();
         $memberStats = [
             'active' => Member::query()->where('tipe_anggota', 'anggota')->where('status_keanggotaan', 'Aktif')->count(),
             'pengurus' => Member::query()->whereIn('tipe_anggota', ['pembina', 'pelatih'])->where('status_keanggotaan', 'Aktif')->count(),
@@ -57,7 +58,7 @@ class MemberAdminController extends Controller
             ->orderBy('angkatan')
             ->pluck('angkatan');
 
-        return view('manage.members.index', compact('members', 'search', 'angkatan', 'listAngkatan', 'memberStats'));
+        return view('manage.members.index', compact('members', 'search', 'angkatan', 'perPage', 'listAngkatan', 'memberStats'));
     }
 
     public function create()

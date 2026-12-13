@@ -73,6 +73,7 @@
                 <div class="input-group input-group-sm">
                     <span class="input-group-text bg-body border-end-0 text-body-secondary"><i data-lucide="search" style="width:14px;height:14px;"></i></span>
                     <input type="search" name="search" value="{{ request('search') }}" class="form-control border-start-0 border-end-0 ps-0" placeholder="Cari nama user, path URL, IP address, atau aksi...">
+                    <x-per-page-select :per-page="$perPage" />
                     <button type="submit" class="btn btn-success fw-bold px-3 d-inline-flex align-items-center gap-1">
                         <i data-lucide="filter" style="width: 13px; height: 13px;"></i>
                         <span>Cari</span>

@@ -206,6 +206,7 @@
 
         <div class="card-header bg-body border-0 px-4 pt-4 pb-3 d-flex justify-content-between align-items-center flex-wrap gap-3">
             <form method="GET" action="{{ route('manage.members.index') }}" class="d-flex gap-2 flex-grow-1 flex-wrap" style="max-width: 680px;">
+                <x-per-page-select :per-page="$perPage" />
                 <div class="input-group input-group-sm flex-grow-1" style="min-width: 220px;">
                     <span class="input-group-text bg-body border-end-0 text-body-secondary"><i data-lucide="search" style="width:14px;height:14px;"></i></span>
                     <input type="search" name="search" placeholder="Cari nama, NIA, NIS, telepon..." value="{{ $search }}" class="form-control border-start-0 ps-0" autocomplete="off">

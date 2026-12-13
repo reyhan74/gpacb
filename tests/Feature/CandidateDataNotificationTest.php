@@ -39,6 +39,33 @@ class CandidateDataNotificationTest extends TestCase
             ->assertSessionHas('success');
     }
 
+    public function test_candidate_management_allows_custom_rows_per_page(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin', 'email' => 'admin-pagination@gpa.test',
+            'password' => Hash::make('secret'), 'role' => 'admin',
+        ]);
+        foreach (range(1, 26) as $number) {
+            CandidateRegistration::create([
+                'registration_code' => 'REG-PAGE-'.$number,
+                'nama' => 'Calon Halaman '.$number,
+                'nis' => str_pad((string) $number, 5, '0', STR_PAD_LEFT),
+                'no_hp' => '0812300'.str_pad((string) $number, 4, '0', STR_PAD_LEFT),
+                'angkatan' => 'Belum Ditentukan',
+                'status' => 'registered',
+            ]);
+        }
+
+        $this->actingAs($admin)->get(route('manage.candidates.index', ['per_page' => 25]))
+            ->assertOk()
+            ->assertViewHas('perPage', 25)
+            ->assertSee('value="25" selected', false);
+
+        $this->actingAs($admin)->get(route('manage.candidates.index', ['per_page' => 999]))
+            ->assertOk()
+            ->assertViewHas('perPage', 15);
+    }
+
     public function test_candidate_reports_invalid_nis_and_missing_photo_as_data_gaps(): void
     {
         $candidate = CandidateRegistration::create([

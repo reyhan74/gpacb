@@ -119,6 +119,7 @@
                 </select>
             </div>
             <div class="col-12 col-sm-5 col-lg-2 d-flex gap-2">
+                <x-per-page-select :per-page="$perPage" />
                 <button type="submit" class="btn btn-success flex-grow-1 fw-bold">
                     <i data-lucide="filter" style="width:15px;height:15px;display:inline;vertical-align:-2px;"></i> Filter
                 </button>

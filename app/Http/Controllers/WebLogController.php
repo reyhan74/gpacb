@@ -10,6 +10,7 @@ class WebLogController extends Controller
 {
     public function index(Request $request): View
     {
+        $perPage = in_array((int) $request->input('per_page', 15), [10, 15, 25, 50, 100], true) ? (int) $request->input('per_page', 15) : 15;
         $logs = WebLog::query()
             ->with('user:id,name,email,role')
             ->when($request->filled('search'), function ($query) use ($request): void {
@@ -22,9 +23,9 @@ class WebLogController extends Controller
                 });
             })
             ->latest()
-            ->paginate(30)
+            ->paginate($perPage)
             ->withQueryString();
 
-        return view('manage.web-logs', compact('logs'));
+        return view('manage.web-logs', compact('logs', 'perPage'));
     }
 }

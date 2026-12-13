@@ -15,6 +15,7 @@ class CandidateAdminController extends Controller
     {
         $search = trim((string) $request->input('search', ''));
         $stage = (string) $request->input('stage', '');
+        $perPage = in_array((int) $request->input('per_page', 15), [10, 15, 25, 50, 100], true) ? (int) $request->input('per_page', 15) : 15;
         $query = CandidateRegistration::query();
 
         if ($search !== '') {
@@ -29,8 +30,8 @@ class CandidateAdminController extends Controller
             $query->where('status', $stage);
         }
 
-        $candidates = $query->latest()->paginate(15)->withQueryString();
-        return view('manage.candidates.index', compact('candidates', 'search', 'stage'));
+        $candidates = $query->latest()->paginate($perPage)->withQueryString();
+        return view('manage.candidates.index', compact('candidates', 'search', 'stage', 'perPage'));
     }
 
     public function show(CandidateRegistration $candidate)
