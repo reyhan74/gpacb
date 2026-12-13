@@ -176,6 +176,10 @@
                     <i data-lucide="file-down" style="width: 14px; height: 14px;"></i>
                     <span>Export XLSX</span>
                 </a>
+                <a href="{{ route('manage.members.export-photos', request()->only(['search', 'angkatan'])) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5" style="font-size: 0.78rem;">
+                    <i data-lucide="images" style="width: 14px; height: 14px;"></i>
+                    <span>Export Foto</span>
+                </a>
                 <a href="{{ route('manage.members.import-template') }}" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5" style="font-size: 0.78rem;">
                     <i data-lucide="download" style="width: 14px; height: 14px;"></i>
                     <span>Download Template CSV</span>

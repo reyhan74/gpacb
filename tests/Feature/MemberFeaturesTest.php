@@ -6,6 +6,8 @@ use App\Models\Member;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use ZipArchive;
 use Tests\TestCase;
 
 class MemberFeaturesTest extends TestCase
@@ -124,6 +126,38 @@ class MemberFeaturesTest extends TestCase
             ->assertOk()
             ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
             ->assertHeader('content-disposition', 'attachment; filename=export-data-anggota-gpa.xlsx');
+    }
+
+    public function test_admin_can_export_member_photos_as_zip_named_by_nia(): void
+    {
+        Storage::fake('public');
+        $admin = User::create([
+            'name' => 'Admin Foto', 'email' => 'admin-foto@gpa.local',
+            'password' => Hash::make('secret'), 'role' => 'admin',
+        ]);
+        Storage::disk('public')->put('members/photo.png', 'foto-anggota');
+        Member::create([
+            'nia' => 'GPA.TEST.011', 'nama' => 'Ada Foto', 'foto' => 'members/photo.png',
+            'jenis_kelamin' => 'Laki-Laki', 'agama' => 'Islam', 'angkatan' => 'TEST',
+        ]);
+        Member::create([
+            'nia' => 'GPA.TEST.012', 'nama' => 'Tanpa Foto',
+            'jenis_kelamin' => 'Laki-Laki', 'agama' => 'Islam', 'angkatan' => 'TEST',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('manage.members.export-photos'));
+
+        $response->assertOk()
+            ->assertHeader('content-type', 'application/zip')
+            ->assertHeader('content-disposition', 'attachment; filename=foto-anggota-gpa.zip');
+        $archivePath = tempnam(sys_get_temp_dir(), 'member-photos-');
+        file_put_contents($archivePath, $response->streamedContent());
+        $zip = new ZipArchive();
+        $this->assertTrue($zip->open($archivePath) === true);
+        $this->assertSame(1, $zip->numFiles);
+        $this->assertSame('GPA.TEST.011.png', $zip->getNameIndex(0));
+        $zip->close();
+        unlink($archivePath);
     }
 
     public function test_superadmin_can_download_member_import_template(): void

@@ -15,6 +15,7 @@ use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use ZipArchive;
 
 class MemberAdminController extends Controller
 {
@@ -246,6 +247,56 @@ class MemberAdminController extends Controller
             (new Xlsx($spreadsheet))->save('php://output');
         }, 'export-data-anggota-gpa.xlsx', [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    public function exportPhotos(Request $request)
+    {
+        $search = trim((string) ($request->input('search') ?? $request->input('q', '')));
+        $angkatan = (string) $request->input('angkatan', '');
+        $query = Member::query()->whereNotNull('foto');
+
+        if ($search !== '') {
+            $like = '%'.mb_strtolower($search, 'UTF-8').'%';
+            $query->where(function ($q) use ($like) {
+                $q->whereRaw("LOWER(COALESCE(nama, '')) LIKE ?", [$like])
+                    ->orWhereRaw("LOWER(COALESCE(nia, '')) LIKE ?", [$like])
+                    ->orWhereRaw("LOWER(COALESCE(nis, '')) LIKE ?", [$like])
+                    ->orWhereRaw("LOWER(COALESCE(nama_lapangan, '')) LIKE ?", [$like]);
+            });
+        }
+        if ($angkatan !== '') {
+            $query->where('angkatan', $angkatan);
+        }
+
+        return response()->streamDownload(function () use ($query): void {
+            $archivePath = tempnam(sys_get_temp_dir(), 'gpa-member-photos-');
+            $zip = new ZipArchive();
+            if ($zip->open($archivePath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+                throw new \RuntimeException('Arsip foto tidak dapat dibuat.');
+            }
+
+            try {
+                foreach ($query->cursor() as $member) {
+                    $path = (string) $member->foto;
+                    $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+                    if (! in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true) || ! Storage::disk('public')->exists($path)) {
+                        continue;
+                    }
+                    $filename = preg_replace('/[^A-Za-z0-9._-]/', '-', (string) $member->nia).'.'.$extension;
+                    $zip->addFromString($filename, Storage::disk('public')->get($path));
+                }
+            } finally {
+                $zip->close();
+            }
+
+            try {
+                readfile($archivePath);
+            } finally {
+                @unlink($archivePath);
+            }
+        }, 'foto-anggota-gpa.zip', [
+            'Content-Type' => 'application/zip',
         ]);
     }
 

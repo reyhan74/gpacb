@@ -109,6 +109,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/members/create', [MemberAdminController::class, 'create'])->name('members.create');
         Route::post('/members', [MemberAdminController::class, 'store'])->name('members.store');
         Route::get('/members/export-csv', [MemberAdminController::class, 'exportCsv'])->name('members.export-csv');
+        Route::get('/members/export-photos', [MemberAdminController::class, 'exportPhotos'])->name('members.export-photos');
         Route::get('/members/{member}/edit', [MemberAdminController::class, 'edit'])->name('members.edit');
         Route::put('/members/{member}', [MemberAdminController::class, 'update'])->name('members.update');
         Route::delete('/members/{member}', [MemberAdminController::class, 'destroy'])->name('members.destroy');
