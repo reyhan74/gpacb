@@ -88,7 +88,7 @@ class BackupImportTest extends TestCase
 
         $this->assertDatabaseMissing('members', ['nia' => 'GPA.LIVE.001']);
         $this->assertDatabaseHas('members', ['nia' => 'GPA.RESTORE.001', 'nama' => 'Data Backup']);
-        $this->assertNotEmpty(glob(storage_path('app/backups/gpa-backup-*-pre-restore.zip')));
+        $this->assertNotEmpty(glob(storage_path('framework/testing-backups/gpa-backup-*-pre-restore.zip')));
     }
 
     public function test_invalid_backup_is_rejected_without_changing_data(): void

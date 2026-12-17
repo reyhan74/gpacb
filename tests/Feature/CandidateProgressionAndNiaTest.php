@@ -335,6 +335,33 @@ class CandidateProgressionAndNiaTest extends TestCase
         $this->assertSame('Kediri, 03 Februari 2005', $member->ttl_raw);
     }
 
+    public function test_reissued_highest_cancelled_nia_reuses_soft_deleted_member_account(): void
+    {
+        Storage::fake('public');
+        $superadmin = $this->user('superadmin');
+        $first = $this->candidate(['registration_code' => 'REG-REISSUE-001', 'status' => 'nia_eligible']);
+        $second = $this->candidate(['registration_code' => 'REG-REISSUE-002', 'status' => 'nia_eligible']);
+
+        foreach ([$first, $second] as $index => $candidate) {
+            $this->actingAs($superadmin)->patch(route('manage.candidates.nia-selection', $candidate), ['selected' => true]);
+            $this->actingAs($superadmin)->patch(route('manage.candidates.nia-data', $candidate), [
+                'nama' => $index === 0 ? 'Anggota Lama' : 'Anggota Baru', 'nama_lapangan' => 'Rimba', 'nis' => $index === 0 ? '12361' : '12362',
+                'tempat_lahir' => 'Kediri', 'tanggal_lahir' => '2005-02-03', 'jenis_kelamin' => 'Laki-Laki',
+                'agama' => 'Islam', 'alamat' => 'Alamat lengkap', 'no_hp' => $index === 0 ? '08123456781' : '08123456782', 'angkatan' => 'XXVII',
+                'foto' => UploadedFile::fake()->image('foto.jpg'),
+            ])->assertRedirect();
+        }
+
+        $this->actingAs($superadmin)->patch(route('manage.candidates.approve-nia', $first))->assertRedirect();
+        $oldNia = $first->fresh()->approvedMember->nia;
+        $this->actingAs($superadmin)->patch(route('manage.candidates.cancel-nia', $first))->assertRedirect();
+        $this->actingAs($superadmin)->patch(route('manage.candidates.approve-nia', $second))->assertRedirect();
+
+        $this->assertSame($oldNia, $second->fresh()->approvedMember->nia);
+        $this->assertDatabaseHas('members', ['nia' => $oldNia, 'nama' => 'ANGGOTA BARU', 'deleted_at' => null]);
+        $this->assertDatabaseHas('users', ['nia' => $oldNia, 'name' => 'ANGGOTA BARU', 'deleted_at' => null]);
+    }
+
     public function test_sar_completion_shows_nia_form_and_issue_requires_complete_data(): void
     {
         Storage::fake('public');

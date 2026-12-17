@@ -58,11 +58,15 @@ class MemberService
 
             // Cari atau buat User akun untuk anggota
             $email = strtolower(Str::slug($nia, '') . '@gpa.sch.id');
-            $user = User::firstOrNew(['nia' => $nia]);
+            $user = User::withTrashed()->firstOrNew(['nia' => $nia]);
+            $reissuingCancelledNia = $user->exists && $user->trashed();
+            if ($reissuingCancelledNia) {
+                $user->restore();
+            }
             $user->name = $nama;
             $user->is_active = true;
-            $user->email = $user->email ?: $email;
-            if (! $user->exists) {
+            $user->email = $email;
+            if (! $user->exists || $reissuingCancelledNia) {
                 $user->password = Hash::make($defaultPassword);
                 $user->must_change_password = true;
                 $user->role = in_array($tipe, ['pembina', 'pelatih'], true) ? $tipe : 'anggota';
@@ -73,31 +77,33 @@ class MemberService
                 ? $tempatLahir.', '.self::formatIndonesianDate($tanggalLahir)
                 : $ttlRaw;
 
-            // Simpan Data Anggota
-            $member = Member::updateOrCreate(
-                ['nia' => $nia],
-                [
-                    'user_id' => $user->id,
-                    'nama' => $nama,
-                    'nama_lapangan' => $namaLapangan,
-                    'nis' => $nis,
-                    'tempat_lahir' => $tempatLahir,
-                    'tanggal_lahir' => $tanggalLahir,
-                    'ttl_raw' => $ttlRaw,
-                    'jenis_kelamin' => $jenisKelamin,
-                    'agama' => $agama,
-                    'angkatan' => $angkatan,
-                    'tipe_anggota' => $tipe,
-                    'status_keanggotaan' => ($row['status_keanggotaan'] ?? null) ?: ($tipe === 'alumni' ? 'Alumni' : 'Aktif'),
-                    'tanggal_purna' => $row['tanggal_purna'] ?? null,
-                    'no_hp' => $noHp,
-                    'alamat' => $alamat,
-                    'foto' => $row['foto'] ?? null,
-                    'pembina_nama' => 'RICKY HIDAYAT, S.Pd',
-                    'pembina_jabatan' => 'Pembina GPA SMK CB',
-                    'tanggal_pengesahan' => now(),
-                ]
-            );
+            // Pulihkan NIA yang dibatalkan, lalu timpa dengan anggota baru.
+            $member = Member::withTrashed()->firstOrNew(['nia' => $nia]);
+            if ($member->exists && $member->trashed()) {
+                $member->restore();
+            }
+            $member->fill([
+                'user_id' => $user->id,
+                'nama' => $nama,
+                'nama_lapangan' => $namaLapangan,
+                'nis' => $nis,
+                'tempat_lahir' => $tempatLahir,
+                'tanggal_lahir' => $tanggalLahir,
+                'ttl_raw' => $ttlRaw,
+                'jenis_kelamin' => $jenisKelamin,
+                'agama' => $agama,
+                'angkatan' => $angkatan,
+                'tipe_anggota' => $tipe,
+                'status_keanggotaan' => ($row['status_keanggotaan'] ?? null) ?: ($tipe === 'alumni' ? 'Alumni' : 'Aktif'),
+                'tanggal_purna' => $row['tanggal_purna'] ?? null,
+                'no_hp' => $noHp,
+                'alamat' => $alamat,
+                'foto' => $row['foto'] ?? null,
+                'pembina_nama' => 'RICKY HIDAYAT, S.Pd',
+                'pembina_jabatan' => 'Pembina GPA SMK CB',
+                'tanggal_pengesahan' => now(),
+            ]);
+            $member->save();
 
             return $member;
         });
