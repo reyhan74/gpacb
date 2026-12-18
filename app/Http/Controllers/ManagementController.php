@@ -6,6 +6,9 @@ use App\Models\Content;
 use App\Models\Member;
 use App\Models\User;
 use App\Models\WebLog;
+use App\Models\Role;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ManagementController extends Controller
@@ -25,7 +28,21 @@ class ManagementController extends Controller
 
     public function users(): View
     {
-        return view('manage.users', ['users' => User::query()->orderBy('name')->get(), 'documentationAdmins' => User::query()->where('is_documentation_admin', true)->get()]);
+        return view('manage.users', ['users' => User::query()->with('roles')->orderBy('name')->get(), 'documentationAdmins' => User::query()->where('is_documentation_admin', true)->get(), 'roles' => Role::query()->where('is_active', true)->orderBy('name')->get()]);
+    }
+
+    public function updateUserRoles(Request $request, User $user): RedirectResponse
+    {
+        abort_unless(auth()->user()->isSuperadmin(), 403);
+        $data = $request->validate([
+            'role_ids' => ['nullable', 'array'],
+            'role_ids.*' => ['integer', 'distinct', 'exists:roles,id'],
+        ]);
+        $roles = Role::query()->whereIn('id', $data['role_ids'] ?? [])->where('is_active', true)->pluck('id');
+        abort_if($roles->count() !== count($data['role_ids'] ?? []), 422, 'Role tidak aktif atau tidak ditemukan.');
+        $user->roles()->sync($roles->all());
+
+        return to_route('manage.users')->with('status', 'Role user berhasil diperbarui.');
     }
 
     public function documentationAdmin(): View

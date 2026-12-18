@@ -234,6 +234,17 @@
                                 <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-2.5 py-1 fw-bold" style="font-size: 0.72rem;">
                                     <i data-lucide="check" style="width: 11px; height: 11px; display: inline; vertical-align: -1px;"></i> Aktif
                                 </span>
+                                @if(auth()->user()->isSuperadmin())
+                                    <form method="POST" action="{{ route('manage.users.roles.update', $user) }}" class="mt-2 text-start">
+                                        @csrf @method('PUT')
+                                        <select name="role_ids[]" class="form-select form-select-sm" multiple title="Role dinamis">
+                                            @foreach($roles as $role)
+                                                <option value="{{ $role->id }}" @selected($user->roles->contains($role->id))>{{ $role->name }}</option>
+                                            @endforeach
+                                        </select>
+                                        <button class="btn btn-sm btn-outline-success mt-1">Simpan Role</button>
+                                    </form>
+                                @endif
                             </td>
                         </tr>
                     @endforeach

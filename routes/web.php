@@ -146,6 +146,7 @@ Route::middleware('auth')->group(function (): void {
         // Pengaturan Sistem & Superadmin
         Route::get('/web-logs', [WebLogController::class, 'index'])->middleware('role:superadmin')->name('web-logs.index');
         Route::get('/users', [ManagementController::class, 'users'])->middleware('role:superadmin,admin')->name('users');
+        Route::put('/users/{user}/roles', [ManagementController::class, 'updateUserRoles'])->middleware('role:superadmin')->name('users.roles.update');
         Route::get('/roles', [RoleManagementController::class, 'index'])->middleware('role:superadmin')->name('roles.index');
         Route::post('/roles', [RoleManagementController::class, 'store'])->middleware('role:superadmin')->name('roles.store');
         Route::put('/roles/{role}', [RoleManagementController::class, 'update'])->middleware('role:superadmin')->name('roles.update');
