@@ -13,6 +13,7 @@ return [
         ['label' => 'Tulis Artikel Baru', 'icon' => 'pen-line', 'url' => '/manage/contents/create', 'match' => 'manage/contents/create'],
         ['section' => 'Sistem & Web'],
         ['label' => 'Akun Pengguna', 'icon' => 'shield-check', 'url' => '/manage/users', 'match' => 'manage/users*'],
+        ['label' => 'Role & Hak Akses', 'icon' => 'key-round', 'url' => '/manage/roles', 'match' => 'manage/roles*'],
         ['label' => 'Sie Dokumentasi', 'icon' => 'camera', 'url' => '/manage/documentation-admin', 'match' => 'manage/documentation-admin*'],
         ['label' => 'Kegiatan Unggulan', 'icon' => 'star', 'url' => '/manage/featured-activities', 'match' => 'manage/featured-activities*'],
         ['label' => 'Editor Desain KTA', 'icon' => 'palette', 'url' => '/manage/kta-customizer', 'match' => 'manage/kta-customizer*'],
