@@ -54,6 +54,20 @@ class DynamicRbacSchemaTest extends TestCase
         $this->assertTrue($user->fresh()->roles->contains($role));
     }
 
+    public function test_superadmin_permission_catalog_covers_all_management_menu_items(): void
+    {
+        $this->seed(\Database\Seeders\RolePermissionSeeder::class);
+
+        $required = [
+            'dashboard.view', 'candidates.view', 'candidate_topics.manage', 'members.view', 'members.manage',
+            'cms.manage', 'users.manage', 'roles.manage', 'documentation.manage', 'featured_activities.manage',
+            'kta_customizer.manage', 'twibbon.manage', 'web_logs.view', 'settings.manage', 'backups.manage',
+        ];
+
+        $this->assertSame(count($required), Permission::whereIn('slug', $required)->count());
+        $this->assertSame(count($required), Role::where('slug', 'superadmin')->firstOrFail()->permissions()->whereIn('slug', $required)->count());
+    }
+
     public function test_role_and_permission_pivot_pairs_are_unique(): void
     {
         $role = Role::create(['name' => 'Role Unik', 'slug' => 'role-unik', 'is_active' => true]);
