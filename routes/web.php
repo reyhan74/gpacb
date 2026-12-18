@@ -14,6 +14,7 @@ use App\Http\Controllers\MemberAdminController;
 use App\Http\Controllers\MemberPortalController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PublicSiteController;
+use App\Http\Controllers\RoleManagementController;
 use App\Http\Controllers\SiteSettingsController;
 use App\Http\Controllers\WebLogController;
 use App\Http\Controllers\TwibbonController;
@@ -145,6 +146,11 @@ Route::middleware('auth')->group(function (): void {
         // Pengaturan Sistem & Superadmin
         Route::get('/web-logs', [WebLogController::class, 'index'])->middleware('role:superadmin')->name('web-logs.index');
         Route::get('/users', [ManagementController::class, 'users'])->middleware('role:superadmin,admin')->name('users');
+        Route::get('/roles', [RoleManagementController::class, 'index'])->middleware('role:superadmin')->name('roles.index');
+        Route::post('/roles', [RoleManagementController::class, 'store'])->middleware('role:superadmin')->name('roles.store');
+        Route::put('/roles/{role}', [RoleManagementController::class, 'update'])->middleware('role:superadmin')->name('roles.update');
+        Route::patch('/roles/{role}/toggle', [RoleManagementController::class, 'toggle'])->middleware('role:superadmin')->name('roles.toggle');
+        Route::delete('/roles/{role}', [RoleManagementController::class, 'destroy'])->middleware('role:superadmin')->name('roles.destroy');
         Route::get('/documentation-admin', [ManagementController::class, 'documentationAdmin'])->name('documentation-admin');
         Route::post('/documentation-admin', [ManagementController::class, 'updateDocumentationAdmin'])->name('documentation-admin.update');
         Route::patch('/contents/{content}/approve', [ContentController::class, 'approve'])->name('contents.approve');
