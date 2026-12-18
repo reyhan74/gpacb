@@ -36,6 +36,24 @@ class DynamicRbacSchemaTest extends TestCase
         $this->assertSame('training.manage', $role->fresh()->permissions->first()->slug);
     }
 
+    public function test_built_in_roles_and_permissions_seed_idempotently_and_map_legacy_users(): void
+    {
+        $user = User::create([
+            'name' => 'Pelatih Lama',
+            'email' => 'pelatih-lama@example.test',
+            'password' => Hash::make('secret'),
+            'role' => 'pelatih',
+        ]);
+
+        $this->seed(\Database\Seeders\RolePermissionSeeder::class);
+        $this->seed(\Database\Seeders\RolePermissionSeeder::class);
+
+        $role = Role::where('slug', 'pelatih')->firstOrFail();
+        $this->assertSame(1, Role::where('slug', 'pelatih')->count());
+        $this->assertTrue($role->permissions()->where('slug', 'training.manage')->exists());
+        $this->assertTrue($user->fresh()->roles->contains($role));
+    }
+
     public function test_role_and_permission_pivot_pairs_are_unique(): void
     {
         $role = Role::create(['name' => 'Role Unik', 'slug' => 'role-unik', 'is_active' => true]);
