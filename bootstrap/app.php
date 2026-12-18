@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureUserHasPermission;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\RecordWebLog;
 use Illuminate\Foundation\Application;
@@ -18,7 +19,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('gpa:backup')->dailyAt('02:00')->timezone('Asia/Jakarta')->withoutOverlapping();
     })
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['role' => EnsureUserHasRole::class]);
+        $middleware->alias([
+            'role' => EnsureUserHasRole::class,
+            'permission' => EnsureUserHasPermission::class,
+        ]);
         $middleware->web(append: [RecordWebLog::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
