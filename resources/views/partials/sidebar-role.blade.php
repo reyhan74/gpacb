@@ -2,6 +2,40 @@
     $user = auth()->user();
     $role = $user?->is_documentation_admin ? 'documentation' : ($user?->role ?? 'anggota');
     $navigation = config("gpa_navigation.{$role}", []);
+    $dynamicItems = [
+        ['permission' => 'candidates.view', 'item' => ['label' => 'Calon Anggota', 'icon' => 'user-round-search', 'url' => '/manage/candidates', 'match' => 'manage/candidates*']],
+        ['permission' => 'members.view', 'item' => ['label' => 'Data Anggota & NIA', 'icon' => 'users-round', 'url' => '/manage/members', 'match' => 'manage/members*']],
+        ['permission' => 'cms.manage', 'item' => ['label' => 'Artikel & Kegiatan', 'icon' => 'newspaper', 'url' => '/manage/contents', 'match' => 'manage/contents*']],
+        ['permission' => 'users.manage', 'item' => ['label' => 'Akun Pengguna', 'icon' => 'shield-check', 'url' => '/manage/users', 'match' => 'manage/users*']],
+        ['permission' => 'roles.manage', 'item' => ['label' => 'Role & Hak Akses', 'icon' => 'key-round', 'url' => '/manage/roles', 'match' => 'manage/roles*']],
+        ['permission' => 'backups.manage', 'item' => ['label' => 'Backup Data', 'icon' => 'database-backup', 'url' => '/manage/backups', 'match' => 'manage/backups*']],
+    ];
+    foreach ($dynamicItems as $dynamicItem) {
+        if ($user?->hasPermission($dynamicItem['permission']) && ! collect($navigation)->contains(fn ($item) => ($item['url'] ?? null) === $dynamicItem['item']['url'])) {
+            $navigation[] = $dynamicItem['item'];
+        }
+    }
+    $permissionForMatch = static function (string $match): ?string {
+        return match (true) {
+            str_starts_with($match, 'manage/candidates') => 'candidates.view',
+            str_starts_with($match, 'manage/members') => 'members.view',
+            str_starts_with($match, 'manage/contents') => 'cms.manage',
+            str_starts_with($match, 'manage/users') => 'users.manage',
+            str_starts_with($match, 'manage/roles') => 'roles.manage',
+            str_starts_with($match, 'manage/backups') => 'backups.manage',
+            default => null,
+        };
+    };
+    $navigation = array_values(array_filter($navigation, function (array $item) use ($user, $permissionForMatch): bool {
+        if (isset($item['section'])) {
+            return true;
+        }
+        if (isset($item['permission'])) {
+            return $user?->hasPermission($item['permission']) ?? false;
+        }
+        $permission = $permissionForMatch($item['match'] ?? '');
+        return $permission === null || ($user?->hasPermission($permission) ?? false);
+    }));
 @endphp
 
 <div class="brand-wrapper">
