@@ -41,6 +41,15 @@ class ManagementController extends Controller
         $roles = Role::query()->whereIn('id', $data['role_ids'] ?? [])->where('is_active', true)->pluck('id');
         abort_if($roles->count() !== count($data['role_ids'] ?? []), 422, 'Role tidak aktif atau tidak ditemukan.');
         $user->roles()->sync($roles->all());
+        WebLog::create([
+            'user_id' => auth()->id(),
+            'method' => $request->method(),
+            'path' => $request->path(),
+            'action' => 'rbac.user.roles.updated',
+            'status_code' => 200,
+            'ip_address' => $request->ip(),
+            'user_agent' => 'RBAC target='.$user->id.' role_ids='.implode(',', $roles->all()),
+        ]);
 
         return to_route('manage.users')->with('status', 'Role user berhasil diperbarui.');
     }

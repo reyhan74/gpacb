@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Permission;
 use App\Models\Role;
+use App\Models\WebLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -35,6 +36,7 @@ class RoleManagementController extends Controller
             'is_active' => true,
         ]);
         $role->permissions()->sync($data['permission_ids'] ?? []);
+        $this->audit('rbac.role.created', $role->id, ['permission_count' => count($data['permission_ids'] ?? [])]);
 
         return to_route('manage.roles.index')->with('status', 'Role berhasil dibuat.');
     }
@@ -49,6 +51,7 @@ class RoleManagementController extends Controller
         ]);
         $role->update(['name' => $data['name'], 'description' => $data['description'] ?? null]);
         $role->permissions()->sync($data['permission_ids'] ?? []);
+        $this->audit('rbac.role.updated', $role->id, ['permission_count' => count($data['permission_ids'] ?? [])]);
 
         return to_route('manage.roles.index')->with('status', 'Role berhasil diperbarui.');
     }
@@ -61,7 +64,9 @@ class RoleManagementController extends Controller
         if ($role->users()->exists()) {
             return back()->withErrors(['role' => 'Role yang masih digunakan user tidak dapat dihapus.']);
         }
+        $roleId = $role->id;
         $role->delete();
+        $this->audit('rbac.role.deleted', $roleId);
 
         return to_route('manage.roles.index')->with('status', 'Role berhasil dihapus.');
     }
@@ -72,7 +77,21 @@ class RoleManagementController extends Controller
             return back()->withErrors(['role' => 'Role sistem tidak dapat dinonaktifkan.']);
         }
         $role->update(['is_active' => ! $role->is_active]);
+        $this->audit('rbac.role.toggled', $role->id, ['is_active' => $role->is_active]);
 
         return to_route('manage.roles.index')->with('status', 'Status role berhasil diubah.');
+    }
+
+    private function audit(string $action, int $targetId, array $summary = []): void
+    {
+        WebLog::create([
+            'user_id' => auth()->id(),
+            'method' => request()->method(),
+            'path' => request()->path(),
+            'action' => $action,
+            'status_code' => 200,
+            'ip_address' => request()->ip(),
+            'user_agent' => 'RBAC target='.$targetId.' '.json_encode($summary),
+        ]);
     }
 }
