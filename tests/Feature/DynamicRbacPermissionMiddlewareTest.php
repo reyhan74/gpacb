@@ -37,6 +37,13 @@ class DynamicRbacPermissionMiddlewareTest extends TestCase
         $this->actingAs($user)->get('/__test/rbac-members')->assertForbidden();
     }
 
+    public function test_legacy_admin_without_dynamic_roles_keeps_compatible_permission(): void
+    {
+        $user = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($user)->get('/__test/rbac-members')->assertOk();
+    }
+
     public function test_superadmin_bypasses_permission_middleware(): void
     {
         $user = User::factory()->create(['role' => 'superadmin']);

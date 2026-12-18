@@ -35,9 +35,20 @@ class User extends Authenticatable
             return true;
         }
 
-        return $this->roles()->where('is_active', true)
-            ->whereHas('permissions', fn ($query) => $query->where('slug', $permission))
-            ->exists();
+        if ($this->roles()->exists()) {
+            return $this->roles()->where('is_active', true)
+                ->whereHas('permissions', fn ($query) => $query->where('slug', $permission))
+                ->exists();
+        }
+
+        return match ($this->role) {
+            'admin' => in_array($permission, ['dashboard.view', 'members.view', 'members.manage', 'candidates.view', 'candidates.manage', 'cms.manage', 'users.manage'], true),
+            'editor' => $permission === 'cms.manage',
+            'pembina' => in_array($permission, ['members.view', 'candidates.view', 'activities.view', 'training.view', 'training.evaluate', 'inventory.view'], true),
+            'pelatih' => in_array($permission, ['members.view', 'candidates.view', 'activities.view', 'training.view', 'training.manage', 'training.evaluate', 'inventory.view'], true),
+            'anggota' => $permission === 'members.view' && (bool) $this->is_documentation_admin,
+            default => false,
+        };
     }
 
     public function isAnggota(): bool

@@ -23,6 +23,10 @@ class EnsureUserHasRole
 
     private function dynamicRoleAllowed(object $user, array $roles): bool
     {
+        if (! $user->roles()->exists()) {
+            return false;
+        }
+
         $permissionMap = [
             'admin' => ['dashboard.view', 'members.view', 'members.manage', 'candidates.view', 'candidates.manage', 'cms.manage', 'users.manage'],
             'editor' => ['cms.manage'],

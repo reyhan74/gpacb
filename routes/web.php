@@ -87,7 +87,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/', [ManagementController::class, 'index'])->name('dashboard');
 
         // Calon Anggota: daftar -> pematerian -> Diklat Ruang -> Diklat SAR -> NIA
-        Route::get('/candidates', [CandidateAdminController::class, 'index'])->name('candidates.index');
+        Route::get('/candidates', [CandidateAdminController::class, 'index'])->middleware('permission:candidates.view')->name('candidates.index');
         Route::get('/candidates/{candidate}', [CandidateAdminController::class, 'show'])->name('candidates.show');
         Route::patch('/candidates/{candidate}/stage', [CandidateAdminController::class, 'stage'])->name('candidates.stage');
         Route::post('/candidates/{candidate}/send-data-notification', [CandidateAdminController::class, 'sendDataNotification'])->middleware('role:superadmin,admin')->name('candidates.send-data-notification');
@@ -106,7 +106,7 @@ Route::middleware('auth')->group(function (): void {
         Route::delete('/candidate-topics/{topic}', [CandidateTopicAdminController::class, 'destroy'])->name('candidate-topics.destroy');
 
         // Manajemen Anggota & NIA
-        Route::get('/members', [MemberAdminController::class, 'index'])->name('members.index');
+        Route::get('/members', [MemberAdminController::class, 'index'])->middleware('permission:members.view')->name('members.index');
         Route::get('/members/create', [MemberAdminController::class, 'create'])->name('members.create');
         Route::post('/members', [MemberAdminController::class, 'store'])->name('members.store');
         Route::get('/members/export-csv', [MemberAdminController::class, 'exportCsv'])->name('members.export-csv');
